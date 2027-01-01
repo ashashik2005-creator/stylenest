@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 import uuid
+from collections.abc import Mapping
 from io import BytesIO
 from pathlib import Path
-import re
+from typing import NotRequired, TypedDict
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.datastructures import FileStorage
@@ -33,12 +35,21 @@ class ImageStorageError(RuntimeError):
     """Raised when an upload cannot be persisted to its configured storage."""
 
 
+class SavedImage(TypedDict):
+    image_file: str
+    thumb_file: str
+    local_image_file: NotRequired[str]
+    local_thumb_file: NotRequired[str]
+    width: int
+    height: int
+
+
 def validate_and_save_image(
     file_storage: FileStorage | None,
     upload_folder: str,
     max_bytes: int = 8 * 1024 * 1024,
     use_blob_storage: bool = False,
-) -> dict[str, str]:
+) -> SavedImage:
     """Validate an uploaded JPG/PNG, strip EXIF, resize, save display + thumb files."""
     if file_storage is None or not file_storage.filename:
         raise ImageValidationError("Please select an image file.")
@@ -194,10 +205,13 @@ def _blob_cache_path(upload_folder: str, filename: str) -> Path | None:
     return candidate
 
 
-def cleanup_local_upload_files(upload_folder: str, item: dict) -> None:
+def cleanup_local_upload_files(upload_folder: str, item: Mapping[str, object]) -> None:
     """Remove temporary local copies after a remote upload has been persisted."""
     for field in ("local_image_file", "local_thumb_file"):
-        path = safe_resolve_upload(upload_folder, item.get(field))
+        filename = item.get(field)
+        if not isinstance(filename, str):
+            continue
+        path = safe_resolve_upload(upload_folder, filename)
         if path is not None:
             try:
                 path.unlink()
@@ -205,7 +219,7 @@ def cleanup_local_upload_files(upload_folder: str, item: dict) -> None:
                 pass
 
 
-def delete_item_files(upload_folder: str, item: dict) -> None:
+def delete_item_files(upload_folder: str, item: Mapping[str, object]) -> None:
     """Delete display and thumbnail files belonging to a wardrobe item."""
     remote_keys = []
     for field in ("image_file", "thumb_file"):
@@ -218,7 +232,9 @@ def delete_item_files(upload_folder: str, item: dict) -> None:
 
     for field in ("image_file", "thumb_file", "local_image_file", "local_thumb_file"):
         filename = item.get(field)
-        if isinstance(filename, str) and filename.startswith("blob:"):
+        if not isinstance(filename, str):
+            continue
+        if filename.startswith("blob:"):
             path = _blob_cache_path(upload_folder, filename)
             if path is not None and path.is_file():
                 try:

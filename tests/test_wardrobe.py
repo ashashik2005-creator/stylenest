@@ -7,6 +7,7 @@ import re
 
 import mongomock
 import pytest
+from bson import ObjectId
 from PIL import Image
 from werkzeug.datastructures import FileStorage
 
@@ -162,6 +163,32 @@ def test_private_blob_upload_roundtrip_and_cleanup(tmp_path, monkeypatch):
     image_service.delete_item_files(str(tmp_path / "uploads"), saved)
     assert set(deleted) == {image_key, thumb_key}
     assert not cached.exists()
+
+
+def test_private_blob_media_remains_scoped_to_its_owner(app, client, monkeypatch):
+    register_and_login(client, "blob-owner@example.com")
+    db = app.config["TEST_DB"]
+    owner = db.users.find_one({"email": "blob-owner@example.com"})
+    image_id = ObjectId()
+    image_key = "a" * 32
+    db.wardrobe_items.insert_one(
+        {
+            "_id": image_id,
+            "user_id": owner["_id"],
+            "image_file": f"blob:wardrobe/{image_key}.jpg",
+            "thumb_file": f"blob:wardrobe/{image_key}_thumb.jpg",
+        }
+    )
+    monkeypatch.setattr(image_service, "get_private_blob", lambda _pathname: make_image_bytes("JPEG"))
+
+    owned_response = client.get(f"/media/{image_id}/thumb")
+    assert owned_response.status_code == 200
+    assert owned_response.mimetype == "image/jpeg"
+    assert owned_response.data.startswith(b"\xff\xd8")
+
+    other_client = app.test_client()
+    register_and_login(other_client, "blob-other@example.com")
+    assert other_client.get(f"/media/{image_id}/thumb").status_code == 404
 
 
 def test_vercel_configuration_enforces_production_settings(tmp_path, monkeypatch):
