@@ -27,3 +27,6 @@ models/backup_v1/
 Thumbs.db
 .vscode/
 .idea/
+
+.vercel
+.env*
