@@ -1,0 +1,63 @@
+{% extends "base_public.html" %}
+{% block title %}Log in | {{ app_name }}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="sn-auth-split sn-auth-cosmic">
+  <div class="sn-auth-nebula" aria-hidden="true"></div>
+  <canvas id="sn-auth-canvas" class="sn-sc-starfield" aria-hidden="true"></canvas>
+
+  <div class="sn-auth-visual sn-auth-half-bleed">
+    <img
+      src="{{ url_for('static', filename='img/auth-atelier.jpg', v=asset_v) }}"
+      alt="Curated satin slip dress, tailored obsidian blazer, plum handbag, silver watch, scarf, sunglasses, and white sneaker"
+      class="sn-auth-half-img"
+      decoding="async"
+    >
+    <div class="sn-auth-half-fade" aria-hidden="true"></div>
+    <div class="sn-auth-half-content">
+      <div class="sn-auth-signature" aria-hidden="true">
+        <span class="sn-auth-sig-brand">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="18" height="18">
+          <span class="sn-auth-sig-eyebrow">{{ app_name }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sn-auth-form-pane">
+    <div class="sn-glass sn-auth-card sn-auth-card-cosmic">
+      <div class="mb-4">
+        <span class="sn-kicker mb-2">Member access</span>
+        <h1 class="h2 mb-1">Welcome <span class="sn-italic-accent">back.</span></h1>
+        <p class="sn-muted small mb-0">{{ app_tagline }}</p>
+      </div>
+      {% if errors.get("form") %}<div class="sn-alert sn-alert-error mb-3" role="alert"><span>{{ errors.form }}</span></div>{% endif %}
+      <form method="post" action="{{ url_for('auth.login') }}" novalidate data-auth-form class="d-grid gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <div class="sn-float-field">
+          <input class="sn-input {% if errors.get('email') %}is-invalid{% endif %}" type="email" id="email" name="email" value="{{ form_data.email }}" autocomplete="email" required placeholder=" ">
+          <label class="sn-float-label" for="email">Email address</label>
+          {% if errors.get("email") %}<div class="sn-field-error" role="alert">{{ errors.email }}</div>{% endif %}
+        </div>
+        <div class="sn-float-field sn-pw-field">
+          <input class="sn-input {% if errors.get('password') %}is-invalid{% endif %}" type="password" id="password" name="password" autocomplete="current-password" required placeholder=" ">
+          <label class="sn-float-label" for="password">Password</label>
+          <button type="button" class="sn-pw-toggle" data-pw-toggle="password" aria-label="Show password" aria-pressed="false">
+            <svg class="sn-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="sn-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+          {% if errors.get("password") %}<div class="sn-field-error" role="alert">{{ errors.password }}</div>{% endif %}
+        </div>
+        <button type="submit" class="btn-sn-primary sn-btn-silk btn-sn-lg w-100 mt-2">Log in</button>
+      </form>
+      <p class="text-center sn-muted small mt-4 mb-0">New to {{ app_name }}? <a class="fw-semibold sn-auth-switch-link" href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/landing_motion.js', v=asset_v) }}" defer></script>
+{% endblock %}

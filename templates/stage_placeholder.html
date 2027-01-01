@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto py-4" style="max-width: 580px;">
+  <div class="sn-state-box">
+    <span class="sn-badge sn-badge-marigold mb-3">{{ stage_label }} · Coming next</span>
+    <h1 class="h3 mb-2">{{ heading }}</h1>
+    <p class="sn-muted mb-4">{{ message }}</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{{ url_for('dashboard.home') }}" class="btn-sn-plum btn-sn-sm">Back to dashboard</a>
+      <a href="{{ url_for('auth.profile') }}" class="btn-sn-outline btn-sn-sm">Edit style profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

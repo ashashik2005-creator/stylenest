@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% set active_nav = "lookbooks" %}
+{% block title %}Lookbooks &amp; Favourites | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Saved collections</span>
+      <h1 class="mb-1">Saved <span class="sn-italic-accent">Looks.</span></h1>
+      <p class="mb-0">Your favourite outfits, ready to revisit, plan, or share.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('outfits.studio') }}" class="btn-sn-primary sn-btn-silk btn-sn-sm">Compose new look</a>
+      <a href="{{ url_for('planner.calendar_view') }}" class="btn-sn-outline btn-sn-sm">Planner</a>
+    </div>
+  </div>
+</section>
+
+{% if db_error %}
+  <div class="sn-state-box is-error mb-4" role="alert">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Could not load lookbooks</h2>
+    <p class="sn-muted small mb-0">Database connection is temporarily unavailable.</p>
+  </div>
+{% endif %}
+
+<!-- Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-4" role="navigation" aria-label="Lookbook filters">
+  <a href="{{ url_for('extras.lookbooks') }}" class="btn-sn-outline btn-sn-sm {% if not filter_fav and not filter_lb %}is-selected{% endif %}">
+    All saved (<span class="sn-num">{{ total_saved }}</span>)
+  </a>
+  <a href="{{ url_for('extras.lookbooks', fav='1') }}" class="btn-sn-outline btn-sn-sm {% if filter_fav %}is-selected{% endif %}">
+    Favourites (<span class="sn-num">{{ fav_count }}</span>)
+  </a>
+  {% for lb in lookbook_names %}
+    <a href="{{ url_for('extras.lookbooks', lookbook=lb) }}" class="btn-sn-outline btn-sn-sm {% if filter_lb == lb %}is-selected{% endif %}">
+      {{ lb }}
+    </a>
+  {% endfor %}
+</div>
+
+{% if outfits %}
+  <div class="row g-4">
+    {% for outfit in outfits %}
+      <div class="col-md-6 col-xl-4">
+        <article class="sn-card h-100 d-flex flex-column">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div class="min-w-0">
+              <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                <span class="sn-badge sn-badge-cobalt">{{ (outfit.get('occasion') or 'casual')|title }}</span>
+                {% if outfit.get('score') is not none %}
+                  <span class="sn-badge sn-badge-solid sn-num">{{ outfit.score }}/100</span>
+                {% endif %}
+                {% if outfit.get('lookbook_name') %}
+                  <span class="sn-badge sn-badge-warning">{{ outfit.lookbook_name }}</span>
+                {% endif %}
+              </div>
+              <h2 class="h5 mb-0 text-truncate">{{ outfit.get('name', 'Saved look') }}</h2>
+            </div>
+            <form method="post" action="{{ url_for('extras.toggle_favourite', outfit_id=outfit.id) }}" class="m-0 flex-shrink-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button
+                type="submit"
+                class="sn-icon-btn {% if outfit.get('is_favourite') %}is-fav{% endif %}"
+                aria-label="{{ 'Remove from favourites' if outfit.get('is_favourite') else 'Add to favourites' }}"
+                title="{{ 'Favourited' if outfit.get('is_favourite') else 'Favourite' }}"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ 'currentColor' if outfit.get('is_favourite') else 'none' }}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Garment Strip -->
+          <div class="sn-lookbook-strip my-3">
+            {% for piece in outfit['items'] %}
+              <a href="{{ url_for('wardrobe.detail', item_id=piece['_id']) }}" title="{{ piece.get('name', 'Garment') }}" class="text-decoration-none">
+                <img src="{{ url_for('wardrobe.serve_media', item_id=piece['_id'], variant='thumb') }}" alt="{{ piece.get('name', 'Garment') }}" loading="lazy">
+              </a>
+            {% else %}
+              <div class="sn-muted small">Linked garments were removed.</div>
+            {% endfor %}
+          </div>
+
+          {% if outfit.get('reasons') %}
+            <p class="sn-muted small mb-3">{{ outfit.reasons[0] }}</p>
+          {% endif %}
+
+          <!-- Inline Rename / Move Lookbook -->
+          <details class="mb-3">
+            <summary class="small fw-semibold" style="cursor:pointer; color: var(--sn-accent);">Edit name or lookbook</summary>
+            <form method="post" action="{{ url_for('extras.rename_outfit', outfit_id=outfit.id) }}" class="d-grid gap-2 mt-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input class="sn-input" type="text" name="name" maxlength="80" value="{{ outfit.get('name', '') }}" placeholder="Outfit name" required>
+              <input class="sn-input" type="text" name="lookbook_name" maxlength="60" value="{{ outfit.get('lookbook_name') or '' }}" placeholder="Lookbook (e.g. Office Capsules)" list="lookbook-options">
+              <button type="submit" class="btn-sn-outline btn-sn-sm">Save label</button>
+            </form>
+          </details>
+
+          <div class="d-flex flex-wrap gap-2 mt-auto pt-3" style="border-top: 1px solid var(--sn-border);">
+            <a href="{{ url_for('extras.share_collage', outfit_id=outfit.id) }}" class="btn-sn-primary btn-sn-sm">Share PNG</a>
+            <form method="post" action="{{ url_for('outfits.mark_worn') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="occasion" value="{{ outfit.get('occasion', 'casual') }}">
+              <input type="hidden" name="item_ids" value="{{ outfit.get('item_ids', [])|join(',') }}">
+              <button type="submit" class="btn-sn-outline btn-sn-sm">Mark worn</button>
+            </form>
+            <form method="post" action="{{ url_for('extras.delete_outfit', outfit_id=outfit.id) }}" class="m-0 ms-auto" onsubmit="return confirm('Delete this saved outfit?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn-sn-ghost btn-sn-sm" style="color: var(--sn-error);">Delete</button>
+            </form>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+  <datalist id="lookbook-options">
+    {% for lb in lookbook_names %}
+      <option value="{{ lb }}">
+    {% endfor %}
+  </datalist>
+{% else %}
+  <div class="sn-state-box">
+    <h2 class="h5 mb-1">No saved outfits match yet</h2>
+    <p class="sn-muted small mb-3">Save a look from Outfit Studio and optionally add a lookbook name like “Office Week” or “Goa Trip”.</p>
+    <a href="{{ url_for('outfits.studio') }}" class="btn-sn-primary btn-sn-sm">Open Outfit Studio</a>
+  </div>
+{% endif %}
+{% endblock %}

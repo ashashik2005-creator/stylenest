@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% set active_nav = "studio" %}
+{% block title %}Outfit Studio | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Daily styling</span>
+      <h1 class="mb-1">Outfit <span class="sn-italic-accent">Studio.</span></h1>
+      <p class="mb-0">
+        Looks matched to your colours, occasion, and live weather.
+        {% if laundry_count %}<span class="sn-badge sn-badge-warning ms-1">{{ laundry_count }} in laundry hidden</span>{% endif %}
+      </p>
+    </div>
+
+    {% if weather.get('available') %}
+      <div class="sn-glass px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 small sn-num">
+        <span class="sn-badge sn-badge-warning">{{ weather.temp }}°{{ weather.unit }}</span>
+        <span class="fw-semibold">{{ weather.city }}</span>
+        <span class="sn-muted">· {{ weather.condition }}</span>
+      </div>
+    {% else %}
+      <a href="{{ url_for('auth.settings') }}" class="sn-badge sn-badge-warning text-decoration-none">
+        Set city for live weather
+      </a>
+    {% endif %}
+  </div>
+</section>
+
+{% if db_error %}
+  <div class="sn-state-box is-error mb-4" role="alert">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Could not load recommendations</h2>
+    <p class="sn-muted small mb-0">Please refresh in a moment.</p>
+  </div>
+{% endif %}
+
+<!-- Controls: Occasion, Lock One Item, Surprise Me -->
+<form method="get" action="{{ url_for('outfits.studio') }}" class="sn-filter-bar mb-4" aria-label="Outfit controls">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="sn-label small mb-1" for="studio-occasion">Occasion</label>
+      <select class="sn-select py-2" id="studio-occasion" name="occasion">
+        {% for key, label in occasions %}
+          <option value="{{ key }}" {% if occasion == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="sn-label small mb-1" for="studio-lock">Build around one piece</label>
+      <select class="sn-select py-2" id="studio-lock" name="lock">
+        <option value="">Any clean piece</option>
+        {% for it in clean_items %}
+          <option value="{{ it['_id'] }}" {% if locked_id == (it['_id']|string) %}selected{% endif %}>
+            {{ it.get('name', 'Garment') }} ({{ it.get('category', '')|title }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn-sn-primary flex-grow-1">Show outfits</button>
+      <button type="submit" name="surprise" value="1" class="btn-sn-outline flex-grow-1">Surprise me</button>
+    </div>
+  </div>
+</form>
+
+<!-- Recommended Outfits -->
+<section class="mb-5" aria-labelledby="recs-heading">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 id="recs-heading" class="h4 mb-0">
+      {% if surprise %}Surprise picks{% else %}Top matches for {{ occasion|title }}{% endif %}
+    </h2>
+    <span class="small sn-muted sn-num">{{ suggestions|length }} shown</span>
+  </div>
+
+  {% if suggestions %}
+    <div class="row g-4">
+      {% for outfit in suggestions %}
+        <div class="col-lg-6">
+          <article class="sn-card h-100 d-flex flex-column justify-content-between" data-outfit-card>
+            <div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <span class="sn-badge sn-badge-cobalt">{{ outfit.occasion|title }}</span>
+                <span class="sn-badge sn-badge-solid sn-num">{{ outfit.score }} / 100 match</span>
+              </div>
+
+              <!-- Garment Strip -->
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for piece in outfit['items'] %}
+                  <a href="{{ url_for('wardrobe.detail', item_id=piece['_id']) }}" style="width: 92px;" class="text-decoration-none">
+                    <img
+                      src="{{ url_for('wardrobe.serve_media', item_id=piece['_id'], variant='thumb') }}"
+                      alt="{{ piece.get('name', 'Garment') }}"
+                      style="width:92px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--sn-border);"
+                    >
+                    <div class="small fw-semibold text-truncate mt-1" style="color: var(--sn-text);">{{ piece.get('name', '') }}</div>
+                    <div class="d-flex align-items-center gap-1 small sn-muted">
+                      <span class="sn-swatch" style="width:10px;height:10px;background:{{ piece.get('color_hex', '#8A8591') }};"></span>
+                      <span class="text-truncate">{{ piece.get('color_name', '') }}</span>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+
+              <!-- Why This Outfit -->
+              <div class="p-3 rounded-3 mb-3" style="background: var(--sn-surface-raised); border: 1px solid var(--sn-border);">
+                <div class="small fw-bold mb-1" style="color: var(--sn-accent);">Why this outfit</div>
+                <ul class="small sn-muted mb-0 ps-3 d-grid gap-1">
+                  {% for reason in outfit.reasons %}
+                    <li>{{ reason }}</li>
+                  {% endfor %}
+                </ul>
+                {% if outfit.ai_tip %}
+                  <div class="small mt-2 pt-2" style="border-top: 1px solid var(--sn-border); color: var(--sn-text);">
+                    <strong style="color: var(--sn-accent-rim-soft);">AI tip:</strong> {{ outfit.ai_tip }}
+                  </div>
+                {% endif %}
+                <details class="sn-score-details mt-2">
+                  <summary class="sn-filter-summary">Score details</summary>
+                  <div class="d-flex flex-wrap gap-2 small sn-muted sn-num pt-1">
+                    <span>Colour {{ outfit.breakdown.colour }}/25</span>
+                    <span>· Weather {{ outfit.breakdown.weather }}/20</span>
+                    <span>· Occasion {{ outfit.breakdown.occasion }}/20</span>
+                    <span>· Rotation {{ outfit.breakdown.recency }}/10</span>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Actions: Like / Dislike / Save / Mark as Worn -->
+            <div class="d-flex flex-wrap gap-2 pt-2" style="border-top: 1px solid var(--sn-border);">
+              <button
+                type="button"
+                class="btn-sn-outline btn-sn-sm"
+                data-feedback-btn
+                data-rating="1"
+                data-occasion="{{ outfit.occasion }}"
+                data-item-ids="{{ outfit.item_ids|join(',') }}"
+              >Like</button>
+              <button
+                type="button"
+                class="btn-sn-ghost btn-sn-sm"
+                data-feedback-btn
+                data-rating="-1"
+                data-occasion="{{ outfit.occasion }}"
+                data-item-ids="{{ outfit.item_ids|join(',') }}"
+              >Dislike</button>
+              <button
+                type="button"
+                class="btn-sn-outline btn-sn-sm"
+                data-save-outfit
+                data-occasion="{{ outfit.occasion }}"
+                data-item-ids="{{ outfit.item_ids|join(',') }}"
+              >Save</button>
+              <form method="post" action="{{ url_for('outfits.mark_worn') }}" class="m-0 ms-auto">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="occasion" value="{{ outfit.occasion }}">
+                <input type="hidden" name="item_ids" value="{{ outfit.item_ids|join(',') }}">
+                <button type="submit" class="btn-sn-primary btn-sn-sm">Mark as worn</button>
+              </form>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sn-state-box">
+      <div class="sn-state-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      </div>
+      <h3 class="h5 mb-1">Not enough clean pieces for this combination</h3>
+      <p class="sn-muted small mb-3">
+        {% if locked_id %}
+          Try unlocking the selected piece or uploading a matching top/bottom.
+        {% else %}
+          Upload at least one top and one bottom (or a dress) marked Clean to generate outfit recommendations.
+        {% endif %}
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        {% if locked_id %}<a href="{{ url_for('outfits.studio', occasion=occasion) }}" class="btn-sn-outline btn-sn-sm">Clear lock</a>{% endif %}
+        <a href="{{ url_for('wardrobe.upload') }}" class="btn-sn-primary btn-sn-sm">Upload clothes</a>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Mix-and-Match Board -->
+{% if clean_items %}
+<section class="sn-card" aria-labelledby="mix-heading">
+  <h2 id="mix-heading" class="h4 mb-1">Mix-and-match board</h2>
+  <p class="sn-muted small mb-3">Pick pieces freely from your clean closet to check their live score and save custom looks.</p>
+
+  <form id="sn-mix-form" class="d-grid gap-3">
+    <div class="row g-3">
+      {% set slot_defs = [
+        ('top', 'Top / Dress', ['shirt', 't-shirt', 'dress']),
+        ('bottom', 'Bottom', ['trousers', 'jeans']),
+        ('jacket', 'Outerwear (optional)', ['jacket']),
+        ('footwear', 'Footwear (optional)', ['footwear']),
+        ('accessory', 'Accessory (optional)', ['accessory'])
+      ] %}
+      {% for slot_id, slot_label, cats in slot_defs %}
+        <div class="col-6 col-md-4 col-lg">
+          <label class="sn-label small mb-1" for="mix-{{ slot_id }}">{{ slot_label }}</label>
+          <select class="sn-select py-2" id="mix-{{ slot_id }}" data-mix-slot>
+            <option value="">None</option>
+            {% for it in clean_items if it.get('category') in cats %}
+              <option value="{{ it['_id'] }}">{{ it.get('name', 'Garment') }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-5 col-md-4">
+        <label class="sn-label small mb-1" for="mix-name">Outfit name (for saving)</label>
+        <input class="sn-input py-2" type="text" id="mix-name" placeholder="e.g. Friday studio look">
+      </div>
+      <div class="col-sm-4 col-md-4">
+        <label class="sn-label small mb-1" for="mix-lookbook">Lookbook (optional)</label>
+        <input class="sn-input py-2" type="text" id="mix-lookbook" placeholder="e.g. Workwear">
+      </div>
+      <div class="col-sm-3 col-md-4 d-flex gap-2">
+        <button type="button" id="sn-mix-score-btn" class="btn-sn-outline flex-grow-1">Score mix</button>
+        <button type="button" id="sn-mix-save-btn" class="btn-sn-primary flex-grow-1">Save look</button>
+      </div>
+    </div>
+
+    <div id="sn-mix-result" class="d-none p-3 rounded-3" style="background: var(--sn-surface-raised); border: 1px solid var(--sn-border);"></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/studio.js', v=asset_v) }}"></script>
+{% endblock %}

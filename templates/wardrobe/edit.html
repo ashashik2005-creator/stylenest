@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% set active_nav = "wardrobe" %}
+{% block title %}Edit {{ item.get('name', 'Garment') }} | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('wardrobe.detail', item_id=item['_id']) }}" class="small fw-semibold">← Back to garment</a>
+</div>
+
+<div class="row g-4" style="max-width: 900px;">
+  <div class="col-md-4">
+    <img class="sn-detail-photo" src="{{ url_for('wardrobe.serve_media', item_id=item['_id']) }}" alt="{{ item.get('name', 'Garment') }}">
+  </div>
+
+  <div class="col-md-8">
+    <form method="post" action="{{ url_for('wardrobe.edit', item_id=item['_id']) }}" class="sn-card d-grid gap-3" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h1 class="h3 mb-0">Edit garment</h1>
+        <button
+          type="button"
+          id="sn-ai-retag"
+          class="btn-sn-outline btn-sn-sm"
+          data-ai-url="{{ url_for('wardrobe.ai_tag_item', item_id=item['_id']) }}"
+        >Auto-fill with AI</button>
+      </div>
+
+      {% if errors.get('form') %}
+        <div class="sn-alert sn-alert-error" role="alert">{{ errors.form }}</div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-sm-7">
+          <label class="sn-label" for="name">Name</label>
+          <input class="sn-input {% if errors.get('name') %}is-invalid{% endif %}" type="text" id="name" name="name" value="{{ item.get('name', '') }}" required>
+          {% if errors.get('name') %}<div class="sn-field-error">{{ errors.name }}</div>{% endif %}
+        </div>
+        <div class="col-sm-5">
+          <label class="sn-label" for="category">Category</label>
+          <select class="sn-select" id="category" name="category" required>
+            {% for key, label in categories %}
+              <option value="{{ key }}" {% if item.get('category') == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-sm-6">
+          <label class="sn-label" for="color_name">Colour</label>
+          <select class="sn-select" id="color_name" name="color_name">
+            {% for cname, chex in colour_palette %}
+              <option value="{{ cname }}" data-hex="{{ chex }}" {% if item.get('color_name', '')|lower == cname|lower %}selected{% endif %}>{{ cname }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="sn-label" for="status">Status</label>
+          <select class="sn-select" id="status" name="status">
+            <option value="clean" {% if item.get('status') == 'clean' %}selected{% endif %}>Clean &amp; ready</option>
+            <option value="laundry" {% if item.get('status') == 'laundry' %}selected{% endif %}>In laundry</option>
+            <option value="donated" {% if item.get('status') == 'donated' %}selected{% endif %}>Donated</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-sm-4">
+          <label class="sn-label" for="warmth_level">Warmth (1 to 5)</label>
+          <input class="sn-input" type="number" id="warmth_level" name="warmth_level" min="1" max="5" value="{{ item.get('warmth_level', 2) }}">
+        </div>
+        <div class="col-6 col-sm-4">
+          <label class="sn-label" for="formality">Formality (1 to 5)</label>
+          <input class="sn-input" type="number" id="formality" name="formality" min="1" max="5" value="{{ item.get('formality', 2) }}">
+        </div>
+        <div class="col-12 col-sm-4">
+          <label class="sn-label" for="price">Price <span class="sn-muted fw-normal">(optional)</span></label>
+          <input class="sn-input {% if errors.get('price') %}is-invalid{% endif %}" type="number" step="0.01" min="0" id="price" name="price" value="{{ '' if item.get('price') is none else item.get('price') }}">
+          {% if errors.get('price') %}<div class="sn-field-error">{{ errors.price }}</div>{% endif %}
+        </div>
+
+        <div class="col-sm-6">
+          <label class="sn-label" for="brand">Brand <span class="sn-muted fw-normal">(optional)</span></label>
+          <input class="sn-input" type="text" id="brand" name="brand" value="{{ item.get('brand', '') }}">
+        </div>
+        <div class="col-sm-6">
+          <label class="sn-label" for="fabric">Fabric <span class="sn-muted fw-normal">(optional)</span></label>
+          <input class="sn-input" type="text" id="fabric" name="fabric" value="{{ item.get('fabric', '') }}">
+        </div>
+      </div>
+
+      <div>
+        <span class="sn-label">Seasons</span>
+        <div class="sn-chip-group">
+          {% set item_seasons = item.get('seasons', []) %}
+          {% for key, label in seasons %}
+            <label class="sn-chip">
+              <input type="checkbox" name="seasons" value="{{ key }}" {% if key in item_seasons %}checked{% endif %}>
+              <span class="sn-chip-label">{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <span class="sn-label">Occasions</span>
+        <div class="sn-chip-group">
+          {% set item_occasions = item.get('occasions', []) %}
+          {% for key, label in occasions %}
+            <label class="sn-chip">
+              <input type="checkbox" name="occasions" value="{{ key }}" {% if key in item_occasions %}checked{% endif %}>
+              <span class="sn-chip-label">{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <label class="d-inline-flex align-items-center gap-2 fw-semibold small">
+        <input type="checkbox" name="water_resistant" value="1" {% if item.get('water_resistant') %}checked{% endif %}>
+        <span>Water resistant (good for rain / monsoon)</span>
+      </label>
+
+      <div>
+        <label class="sn-label" for="notes">Notes <span class="sn-muted fw-normal">(optional)</span></label>
+        <textarea class="sn-textarea" id="notes" name="notes" rows="2">{{ item.get('notes', '') }}</textarea>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 pt-2">
+        <button type="submit" class="btn-sn-coral">Save changes</button>
+        <a href="{{ url_for('wardrobe.detail', item_id=item['_id']) }}" class="btn-sn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  (function () {
+    const btn = document.getElementById("sn-ai-retag");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      const orig = btn.textContent;
+      btn.textContent = "Analyzing…";
+      try {
+        const resp = await fetch(btn.dataset.aiUrl, {
+          method: "POST",
+          headers: { "X-CSRFToken": window.StyleNest.csrfToken() },
+        });
+        const data = await resp.json().catch(() => ({ ok: false }));
+        if (!resp.ok || !data.ok || !data.suggested) {
+          window.StyleNest.toast(data.error || "Could not auto-fill right now.");
+          return;
+        }
+        const s = data.suggested;
+        if (s.name) document.getElementById("name").value = s.name;
+        if (s.category) document.getElementById("category").value = s.category;
+        if (s.color_name) {
+          const colSel = document.getElementById("color_name");
+          const opt = Array.from(colSel.options).find((o) => o.value.toLowerCase() === s.color_name.toLowerCase());
+          if (opt) colSel.value = opt.value;
+        }
+        if (s.warmth_level) document.getElementById("warmth_level").value = s.warmth_level;
+        if (s.formality) document.getElementById("formality").value = s.formality;
+        if (Array.isArray(s.seasons)) {
+          document.querySelectorAll('input[name="seasons"]').forEach((cb) => {
+            cb.checked = s.seasons.includes(cb.value);
+          });
+        }
+        if (Array.isArray(s.occasions)) {
+          document.querySelectorAll('input[name="occasions"]').forEach((cb) => {
+            cb.checked = s.occasions.includes(cb.value);
+          });
+        }
+        const wr = document.querySelector('input[name="water_resistant"]');
+        if (wr) wr.checked = Boolean(s.water_resistant);
+        window.StyleNest.toast("AI filled all tags. Click Save changes to keep.");
+      } catch {
+        window.StyleNest.toast("Network error while running AI.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+  })();
+</script>
+{% endblock %}

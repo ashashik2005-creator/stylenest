@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set active_nav = "profile" %}
+{% block title %}Profile &amp; Style Preferences | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 820px;">
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Account</span>
+      <h1 class="mb-1">Profile &amp; <span class="sn-italic-accent">style.</span></h1>
+      <p class="mb-0">Shape the occasions, colours, and fits StyleNest prioritizes for you.</p>
+    </div>
+  </div>
+</section>
+
+{% if errors.get("form") %}
+  <div class="sn-alert sn-alert-error mb-4" role="alert">
+    <span>{{ errors.form }}</span>
+  </div>
+{% endif %}
+
+{% set prefs = user.get("style_preferences") or {} %}
+{% set selected_occasions = prefs.get("occasions") or [] %}
+{% set selected_colours = prefs.get("colours") or [] %}
+{% set selected_styles = prefs.get("styles") or [] %}
+
+<form method="post" action="{{ url_for('auth.profile') }}" novalidate class="d-grid gap-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="sn-card">
+    <h2 class="h5 mb-3">Basic details</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="sn-label" for="name">Full name</label>
+        <input class="sn-input {% if errors.get('name') %}is-invalid{% endif %}" type="text" id="name" name="name" value="{{ user.get('name', '') }}" required>
+        {% if errors.get("name") %}<div class="sn-field-error">{{ errors.name }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="sn-label" for="email-display">Email address</label>
+        <input class="sn-input" type="email" id="email-display" value="{{ user.get('email', '') }}" disabled aria-describedby="email-hint">
+        <div class="sn-hint" id="email-hint">Your sign-in email cannot be changed here.</div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+          <label class="sn-label mb-0" for="city">Default city</label>
+          <button type="button" class="sn-loc-btn" data-detect-location>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span data-loc-label>Use my location</span>
+          </button>
+        </div>
+        <input class="sn-input {% if errors.get('city') %}is-invalid{% endif %}" type="text" id="city" name="city" value="{{ user.get('city', '') }}" placeholder="e.g. Bengaluru, Delhi, Mumbai">
+        <div class="sn-hint" data-location-status>Updates automatically when you travel.</div>
+        {% if errors.get("city") %}<div class="sn-field-error">{{ errors.city }}</div>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="sn-card">
+    <h2 class="h5 mb-1">Favourite occasions</h2>
+    <p class="sn-muted small mb-3">Outfits for these occasions get prioritized when suggesting looks.</p>
+    <div class="sn-chip-group">
+      {% for key, label in occasions %}
+        <label class="sn-chip">
+          <input type="checkbox" name="occasions" value="{{ key }}" {% if key in selected_occasions %}checked{% endif %}>
+          <span class="sn-chip-label">{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="sn-card">
+    <h2 class="h5 mb-1">Preferred colours</h2>
+    <p class="sn-muted small mb-3">Pick tones you love wearing together.</p>
+    <div class="sn-chip-group">
+      {% for name, hex_code in preferred_colours %}
+        <label class="sn-chip">
+          <input type="checkbox" name="colours" value="{{ name }}" {% if name in selected_colours %}checked{% endif %}>
+          <span class="sn-chip-label">
+            <span class="sn-swatch" style="background: {{ hex_code }};" aria-hidden="true"></span>
+            <span>{{ name }}</span>
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="sn-card">
+    <h2 class="h5 mb-1">Style direction</h2>
+    <p class="sn-muted small mb-3">Select one or more moods that describe your wardrobe.</p>
+    <div class="sn-chip-group mb-4">
+      {% for key, label in style_tags %}
+        <label class="sn-chip">
+          <input type="checkbox" name="styles" value="{{ key }}" {% if key in selected_styles %}checked{% endif %}>
+          <span class="sn-chip-label">{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <label class="sn-label" for="notes">Personal fit or comfort notes <span class="sn-muted fw-normal">(optional)</span></label>
+    <textarea class="sn-textarea {% if errors.get('notes') %}is-invalid{% endif %}" id="notes" name="notes" rows="3" maxlength="400" placeholder="e.g. Prefer breathable cotton, relaxed trousers, layering pieces for AC rooms.">{{ prefs.get('notes', '') }}</textarea>
+    {% if errors.get("notes") %}<div class="sn-field-error">{{ errors.notes }}</div>{% endif %}
+  </section>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button type="submit" class="btn-sn-coral">Save preferences</button>
+    <a href="{{ url_for('dashboard.home') }}" class="btn-sn-outline">Back to dashboard</a>
+  </div>
+</form>
+</div>
+{% endblock %}

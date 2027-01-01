@@ -1,0 +1,197 @@
+/* ============================================================================
+   StyleNest — "Cosmic Violet Obsidian" Design System
+   Inspired by https://superconscious-app.webflow.io/
+   SINGLE SOURCE OF TRUTH for all colour, glass, elevation, glow, spacing,
+   radius, typography, contrast, and motion tokens. Always-dark, zero flash.
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* Base surfaces (exact Superconscious obsidian neutrals) */
+  --sn-bg: #0C0B0C;
+  --sn-bg-deep: #070608;
+  --sn-surface: #0F0D10;
+  --sn-surface-raised: #1A1A1A;
+  --sn-surface-hover: #231F26;
+  --sn-surface-modal: #1B161E;
+  --sn-surface-chip: #2C2C2C;
+  --sn-surface-stroke: #4A494B;
+
+  /* Frosted glass (navbar pill & floating docks) */
+  --sn-glass-bg: rgba(255, 255, 255, 0.10);
+  --sn-nav-glass-hero: rgba(255, 255, 255, 0.16);
+  --sn-glass-dark: rgba(15, 13, 16, 0.72);
+  --sn-glass-input: rgba(255, 255, 255, 0.06);
+  --sn-glass-blur: blur(14px);
+  --sn-glass-highlight: rgba(255, 255, 255, 0.22);
+  --sn-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  /* Typography ink (verified >= 4.5:1 against #0C0B0C and #1A1A1A) */
+  --sn-text: #FFFFFF;
+  --sn-text-soft: rgba(255, 255, 255, 0.80);
+  --sn-text-muted: rgba(255, 255, 255, 0.62);
+  --sn-text-serif-muted: rgba(255, 255, 255, 0.34);
+  --sn-text-on-accent: #0C0B0C;
+  --sn-text-on-cta: #0C0B0C;
+
+  /* Primary Crisp White CTA (Superconscious signature pill) */
+  --sn-cta-grad: linear-gradient(180deg, #FFFFFF 0%, #F1ECF8 100%);
+  --sn-cta-solid: #FFFFFF;
+  --sn-cta-hover: #ECC5FC;
+  --sn-cta-pressed: #DDB5FC;
+  --sn-cta-shadow: 0 10px 30px rgba(151, 128, 255, 0.28);
+  --sn-cta-glow: rgba(151, 128, 255, 0.22);
+
+  /* Signature Cosmic Violet, Lavender & Coral Rim Accents */
+  --sn-accent: #B9A3FF;
+  --sn-accent-primary: #9780FF;
+  --sn-accent-rim: #DDB5FC;
+  --sn-accent-rim-soft: #ECC5FC;
+  --sn-accent-coral: #E73825;
+  --sn-accent-hero-blur: #8F69E0;
+  --sn-accent-orb: #EDC5FC;
+  --sn-accent-deep-violet: #4700D6;
+  --sn-accent-magenta-glow: #7322F2;
+  --sn-accent-soft: rgba(151, 128, 255, 0.16);
+  --sn-accent-path: rgba(185, 163, 255, 0.14);
+  --sn-accent-line: rgba(221, 181, 252, 0.42);
+  --sn-card-rim-grad: linear-gradient(126deg, #DDB5FC 0%, #1A1A1A 52%);
+  --sn-card-neon-grad: linear-gradient(78deg, #4A494B 17%, #E73825 48%, #7B5CE0 72%, #4A494B 100%);
+  --sn-cosmic-top-glow: radial-gradient(62% 54% at 50% 0%, rgba(143, 105, 224, 0.62) 0%, rgba(115, 34, 242, 0.26) 44%, rgba(12, 11, 12, 0) 78%);
+  --sn-cosmic-footer-glow: radial-gradient(70% 100% at 50% 100%, rgba(226, 150, 255, 0.44) 0%, rgba(115, 34, 242, 0.36) 36%, rgba(12, 11, 12, 0) 76%);
+  --sn-cosmic-card-glow: radial-gradient(85% 95% at 72% 45%, rgba(143, 105, 224, 0.38) 0%, rgba(71, 0, 214, 0.18) 46%, rgba(15, 13, 16, 0) 80%);
+  --sn-cosmic-orb-soft: radial-gradient(circle, rgba(237, 197, 252, 0.22) 0%, rgba(143, 105, 224, 0.08) 45%, rgba(12, 11, 12, 0) 75%);
+  --sn-ring-stroke: rgba(255, 255, 255, 0.15);
+  --sn-ring-fill: rgba(255, 255, 255, 0.03);
+  --sn-micro-grad: linear-gradient(180deg, #282629 0%, #1C1B1C 100%);
+  --sn-micro-border: #525053;
+
+  /* Status tokens */
+  --sn-success: #4ADE80;
+  --sn-success-bg: rgba(74, 222, 128, 0.13);
+  --sn-success-border: rgba(74, 222, 128, 0.36);
+  --sn-warning: #FBBF24;
+  --sn-warning-bg: rgba(251, 191, 36, 0.14);
+  --sn-warning-border: rgba(251, 191, 36, 0.38);
+  --sn-error: #FF6B6E;
+  --sn-error-bg: rgba(231, 56, 37, 0.14);
+  --sn-error-border: rgba(231, 56, 37, 0.42);
+
+  /* Borders & Focus */
+  --sn-border: rgba(255, 255, 255, 0.12);
+  --sn-border-strong: rgba(255, 255, 255, 0.22);
+  --sn-border-grid: rgba(255, 255, 255, 0.18);
+  --sn-focus-ring: 0 0 0 3px rgba(185, 163, 255, 0.45);
+
+  /* Shadows & Scrims */
+  --sn-shadow-sm: 0 6px 18px rgba(7, 6, 8, 0.48);
+  --sn-shadow-md: 0 18px 44px rgba(7, 6, 8, 0.62);
+  --sn-shadow-lg: 0 32px 84px rgba(7, 6, 8, 0.78);
+  --sn-scrim: rgba(7, 6, 8, 0.80);
+
+  /* Atmospheric overlay opacity */
+  --sn-grain-opacity: 0.025;
+  --sn-grid-line: rgba(185, 163, 255, 0.08);
+  --sn-particle-a: rgba(236, 197, 252, 0.68);
+  --sn-particle-b: rgba(255, 255, 255, 0.42);
+  --sn-ripple-bg: rgba(151, 128, 255, 0.28);
+
+  /* Editorial wordmark subtle tint */
+  --sn-wordmark-color: rgba(255, 255, 255, 0.90);
+  --sn-wordmark-hover: #ECC5FC;
+
+  /* Media fallbacks */
+  --sn-garment-a: #1F1A27;
+  --sn-garment-b: #16131C;
+  --sn-garment-c: #251F30;
+
+  /* Auth atelier mood palette swatches (sampled from the dress, blazer & clutch) */
+  --sn-mood-lavender: #B9A3FF;
+  --sn-mood-lavender-glow: rgba(143, 105, 224, 0.44);
+  --sn-mood-plum: #8E4B72;
+  --sn-mood-plum-glow: rgba(142, 75, 114, 0.46);
+  --sn-mood-champagne: #E8D5BC;
+  --sn-mood-champagne-glow: rgba(232, 213, 188, 0.24);
+  --sn-mood-midnight: #5B7CFA;
+  --sn-mood-midnight-glow: rgba(68, 92, 196, 0.38);
+  --sn-garment-stroke: rgba(236, 197, 252, 0.28);
+  --sn-swatch-ring: rgba(255, 255, 255, 0.28);
+  --sn-skeleton-hi: rgba(255, 255, 255, 0.08);
+
+  /* Typography — exact Superconscious pairing + luxury editorial hero pairing */
+  --sn-font-display: "Wix Madefor Display", system-ui, -apple-system, sans-serif;
+  --sn-font-hero: "Cormorant Garamond", "Tiro Kannada", Georgia, serif;
+  --sn-font-hero-sub: "Plus Jakarta Sans", "Wix Madefor Display", system-ui, sans-serif;
+  --sn-font-serif: "Tiro Kannada", Georgia, "Times New Roman", serif;
+  --sn-font-ui: "Wix Madefor Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sn-hero-wordmark-grad: linear-gradient(180deg, #FFFFFF 0%, #F5EEFF 60%, #CAB6FF 100%);
+  --sn-hero-wordmark-accent: linear-gradient(180deg, #F6ECFF 0%, #D9BFFF 56%, #B496FF 100%);
+  --sn-hero-sub-ink: rgba(255, 255, 255, 0.90);
+  --sn-hero-head-scrim: radial-gradient(ellipse 68% 62% at 50% 52%, rgba(12, 11, 12, 0.62) 0%, rgba(12, 11, 12, 0.24) 56%, rgba(12, 11, 12, 0) 100%);
+  --sn-root-size: 16px;
+
+  /* Strict 8px spacing scale */
+  --sn-sp-1: 4px;
+  --sn-sp-2: 8px;
+  --sn-sp-3: 16px;
+  --sn-sp-4: 24px;
+  --sn-sp-5: 32px;
+  --sn-sp-6: 40px;
+  --sn-sp-7: 48px;
+  --sn-sp-8: 64px;
+
+  /* Radii (matching Superconscious generous curves) */
+  --sn-radius-input: 14px;
+  --sn-radius-card: 24px;
+  --sn-radius-hero: 28px;
+  --sn-radius-pill: 999px;
+
+  /* Layout metrics */
+  --sn-sidebar-w: 248px;
+  --sn-bottom-bar-h: 72px;
+  --sn-nav-h: 64px;
+
+  /* Motion curve */
+  --sn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sn-dur-fast: 150ms;
+  --sn-dur-base: 220ms;
+  --sn-dur-slow: 280ms;
+}
+
+[data-contrast="high"] {
+  --sn-bg: #000000;
+  --sn-bg-deep: #000000;
+  --sn-surface: #0A080C;
+  --sn-surface-raised: #17131C;
+  --sn-surface-hover: #211B28;
+  --sn-glass-bg: rgba(16, 12, 20, 0.94);
+  --sn-text: #FFFFFF;
+  --sn-text-muted: #E4DDF0;
+  --sn-border: rgba(255, 255, 255, 0.36);
+  --sn-border-strong: rgba(255, 255, 255, 0.72);
+  --sn-accent: #ECC5FC;
+  --sn-focus-ring: 0 0 0 3px #FFFFFF;
+}
+
+[data-text-size="large"] {
+  --sn-root-size: 18px;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --sn-border: CanvasText;
+    --sn-border-strong: CanvasText;
+    --sn-accent: Highlight;
+  }
+}
+
+[data-bs-theme="dark"] {
+  --bs-body-font-family: var(--sn-font-ui);
+  --bs-body-color: var(--sn-text);
+  --bs-body-bg: var(--sn-bg);
+  --bs-border-color: var(--sn-border);
+  --bs-primary: var(--sn-accent-primary);
+  --bs-link-color: var(--sn-accent);
+  --bs-link-hover-color: var(--sn-text);
+}

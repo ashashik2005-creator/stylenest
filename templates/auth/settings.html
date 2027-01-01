@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% set active_nav = "settings" %}
+{% block title %}Settings | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 820px;">
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Preferences</span>
+      <h1 class="mb-1">Settings<span class="sn-italic-accent">.</span></h1>
+      <p class="mb-0">Manage live weather location, display comfort, password, and account.</p>
+    </div>
+  </div>
+</section>
+
+{% if errors.get("form") %}
+  <div class="sn-alert sn-alert-error mb-4" role="alert">
+    <span>{{ errors.form }}</span>
+  </div>
+{% endif %}
+
+<div class="d-grid gap-4">
+  <!-- App Preferences -->
+  <section class="sn-card">
+    <h2 class="h5 mb-3">Appearance &amp; weather</h2>
+    <form method="post" action="{{ url_for('auth.settings') }}" novalidate class="d-grid gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="preferences">
+
+      <div>
+        <span class="sn-label">Display</span>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <button type="button" class="btn-sn-outline btn-sn-sm" data-contrast-toggle aria-pressed="false">
+            <span data-state-label>High contrast: Off</span>
+          </button>
+          <button type="button" class="btn-sn-outline btn-sn-sm" data-text-size-toggle aria-pressed="false">
+            <span data-state-label>Larger text: Off</span>
+          </button>
+        </div>
+        <input type="hidden" name="theme" value="{{ user.get('theme', 'dark') }}">
+        <div class="sn-hint">Comfortable dark mode is always on for easy viewing.</div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+            <label class="sn-label mb-0" for="city">Weather city</label>
+            <button type="button" class="sn-loc-btn" data-detect-location>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span data-loc-label>Use my location</span>
+            </button>
+          </div>
+          <input class="sn-input {% if errors.get('city') %}is-invalid{% endif %}" type="text" id="city" name="city" value="{{ user.get('city', '') }}" placeholder="e.g. Bengaluru, Delhi, Mumbai">
+          <div class="sn-hint" data-location-status>Auto-detects where your phone or laptop is. Leave blank or tap Use my location to keep it live.</div>
+          {% if errors.get("city") %}<div class="sn-field-error">{{ errors.city }}</div>{% endif %}
+        </div>
+        <div class="col-md-5">
+          <label class="sn-label" for="temp_unit">Temperature units</label>
+          <select class="sn-select" id="temp_unit" name="temp_unit">
+            <option value="C" {% if user.get('temp_unit', 'C') == 'C' %}selected{% endif %}>Celsius (°C)</option>
+            <option value="F" {% if user.get('temp_unit') == 'F' %}selected{% endif %}>Fahrenheit (°F)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn-sn-plum">Save settings</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Change Password -->
+  <section class="sn-card">
+    <h2 class="h5 mb-3">Change password</h2>
+    <form method="post" action="{{ url_for('auth.settings') }}" novalidate class="d-grid gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="password">
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="sn-label" for="current_password">Current password</label>
+          <input class="sn-input {% if errors.get('current_password') %}is-invalid{% endif %}" type="password" id="current_password" name="current_password" autocomplete="current-password">
+          {% if errors.get("current_password") %}<div class="sn-field-error">{{ errors.current_password }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="sn-label" for="new_password">New password</label>
+          <input class="sn-input {% if errors.get('new_password') %}is-invalid{% endif %}" type="password" id="new_password" name="new_password" autocomplete="new-password">
+          {% if errors.get("new_password") %}<div class="sn-field-error">{{ errors.new_password }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="sn-label" for="confirm_password">Confirm new password</label>
+          <input class="sn-input {% if errors.get('confirm_password') %}is-invalid{% endif %}" type="password" id="confirm_password" name="confirm_password" autocomplete="new-password">
+          {% if errors.get("confirm_password") %}<div class="sn-field-error">{{ errors.confirm_password }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn-sn-outline">Update password</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Export Data -->
+  <section class="sn-card">
+    <h2 class="h5 mb-1">Export your data</h2>
+    <p class="sn-muted small mb-3">Download a backup copy of all your clothes, outfits, and plans.</p>
+    <a href="{{ url_for('auth.export_data') }}" class="btn-sn-outline">Download backup</a>
+  </section>
+
+  <!-- Log Out -->
+  <section class="sn-card">
+    <h2 class="h5 mb-1">Session</h2>
+    <p class="sn-muted small mb-3">Signed in as <strong style="color: var(--sn-text);">{{ user.get('email', '') }}</strong>. Log out safely on this device.</p>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-sn-outline">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Log out</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Delete Account -->
+  <section class="sn-card sn-danger-card">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Delete account</h2>
+    <p class="sn-muted small mb-3">This permanently removes your account and all saved wardrobe data across all collections. This cannot be undone.</p>
+    <form method="post" action="{{ url_for('auth.delete_account') }}" class="d-grid gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="sn-label" for="confirm_delete">Type DELETE to confirm</label>
+          <input class="sn-input" type="text" id="confirm_delete" name="confirm_delete" autocomplete="off" placeholder="DELETE" required>
+        </div>
+        <div class="col-md-6">
+          <label class="sn-label" for="delete_password">Confirm password</label>
+          <input class="sn-input" type="password" id="delete_password" name="delete_password" autocomplete="current-password" required>
+        </div>
+      </div>
+      <div>
+        <button type="submit" class="btn-sn-outline btn-sn-danger">Permanently delete account</button>
+      </div>
+    </form>
+  </section>
+</div>
+</div>
+{% endblock %}

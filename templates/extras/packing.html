@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% set active_nav = "packing" %}
+{% block title %}Trip Packing List | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Weather-aware capsule</span>
+      <h1 class="mb-1">Trip <span class="sn-italic-accent">packing.</span></h1>
+      <p class="mb-0">Build a lean packing list matched to your destination weather and clean clothes.</p>
+    </div>
+    <button type="button" class="btn-sn-outline btn-sn-sm" onclick="window.print()">Print checklist</button>
+  </div>
+</section>
+
+<!-- Trip Builder Form -->
+<form method="get" action="{{ url_for('extras.packing') }}" class="sn-card mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="sn-label" for="pack-dest">Destination city</label>
+      <input class="sn-input" type="text" id="pack-dest" name="destination" value="{{ destination }}" placeholder="e.g. Goa, London, Tokyo" required>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="sn-label" for="pack-days">Days (1 to 14)</label>
+      <input class="sn-input sn-num" type="number" id="pack-days" name="days" min="1" max="14" value="{{ days }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="sn-label" for="pack-occasion">Trip vibe</label>
+      <select class="sn-select" id="pack-occasion" name="occasion">
+        {% for key, label in occasions %}
+          <option value="{{ key }}" {% if occasion == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn-sn-primary w-100">Build list</button>
+    </div>
+  </div>
+</form>
+
+{% if db_error %}
+  <div class="sn-state-box is-error mb-4" role="alert">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Could not load wardrobe</h2>
+    <p class="sn-muted small mb-0">Database connection is temporarily unavailable.</p>
+  </div>
+{% endif %}
+
+<!-- Destination Forecast Strip -->
+<section class="sn-card mb-4" aria-labelledby="forecast-heading">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 id="forecast-heading" class="h5 mb-0">
+      {% if forecast.get('available') %}
+        {{ forecast.city }}{% if forecast.country %}, {{ forecast.country }}{% endif %} ({{ forecast.days|length }} day forecast)
+      {% else %}
+        Destination forecast
+      {% endif %}
+    </h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% if plan.has_rain %}<span class="sn-badge sn-badge-cobalt">Rain expected</span>{% endif %}
+      {% if plan.is_cool %}<span class="sn-badge sn-badge-warning">Cool layers advised</span>{% endif %}
+      {% if plan.is_hot %}<span class="sn-badge sn-badge-warning">Warm / breathable</span>{% endif %}
+    </div>
+  </div>
+
+  {% if forecast.get('available') %}
+    <div class="sn-forecast-strip">
+      {% for day in forecast.days %}
+        <div class="sn-forecast-day">
+          <div class="small sn-muted sn-num">{{ day.date }}</div>
+          <div class="fw-bold sn-num mt-1">{{ day.high }}° / {{ day.low }}°{{ forecast.unit }}</div>
+          <div class="small mt-1">{{ day.condition }}</div>
+          {% if day.is_rainy %}
+            <div class="small mt-1" style="color: var(--sn-accent);">Rain {{ day.rain_probability }}%</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="sn-muted small mb-0">{{ forecast.get('error', 'Enter a destination city above to load the weather forecast.') }}</p>
+  {% endif %}
+</section>
+
+<!-- Tips -->
+{% if plan.tips %}
+  <div class="sn-card mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h2 class="h6 mb-0">Packing tips</h2>
+      <span class="sn-badge sn-badge-success sn-num">{{ plan.total_picked }} pieces suggested</span>
+    </div>
+    <ul class="mb-0 ps-3 sn-muted small d-grid gap-1">
+      {% for tip in plan.tips %}
+        <li>{{ tip }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<!-- Interactive Checklist Groups -->
+<div class="row g-4" id="sn-packing-groups">
+  {% for group in plan.groups %}
+    <div class="col-md-6">
+      <section class="sn-card h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="h5 mb-0">{{ group.title }}</h2>
+          <span class="sn-muted small sn-num">{{ group['items']|length }} / {{ group.suggested }}</span>
+        </div>
+
+        {% if group['items'] %}
+          <div class="d-grid gap-2">
+            {% for item in group['items'] %}
+              <label class="sn-pack-row">
+                <input type="checkbox" class="sn-pack-check" data-pack-key="{{ destination|lower }}:{{ days }}:{{ item['_id'] }}">
+                <img src="{{ url_for('wardrobe.serve_media', item_id=item['_id'], variant='thumb') }}" alt="{{ item.get('name', '') }}" class="sn-alert-thumb" loading="lazy">
+                <div class="min-w-0 flex-grow-1">
+                  <div class="small fw-semibold text-truncate">{{ item.get('name', 'Garment') }}</div>
+                  <div class="small sn-muted d-flex align-items-center gap-2">
+                    <span class="sn-swatch" style="background: {{ item.get('color_hex', '#8A8591') }};" aria-hidden="true"></span>
+                    <span>{{ item.get('color_name', '') }}</span>
+                    {% if item.get('water_resistant') %}
+                      <span style="color: var(--sn-accent);">· Rain-ready</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="sn-muted small mb-2">No clean {{ group.title|lower }} found yet.</p>
+          <a href="{{ url_for('wardrobe.upload') }}" class="btn-sn-outline btn-sn-sm">Upload items</a>
+        {% endif %}
+      </section>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+  (() => {
+    const STORE = "sn_packing_checks_v1";
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
+    document.querySelectorAll(".sn-pack-check").forEach((cb) => {
+      const key = cb.getAttribute("data-pack-key");
+      if (state[key]) {
+        cb.checked = true;
+        cb.closest(".sn-pack-row")?.classList.add("is-packed");
+      }
+      cb.addEventListener("change", () => {
+        state[key] = cb.checked;
+        cb.closest(".sn-pack-row")?.classList.toggle("is-packed", cb.checked);
+        try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+      });
+    });
+  })();
+</script>
+{% endblock %}

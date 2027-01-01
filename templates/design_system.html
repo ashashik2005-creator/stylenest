@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% set active_nav = "design" %}
+{% block title %}Design System | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-5">
+  <div>
+    <span class="sn-kicker mb-2">theme.css · Single source of truth</span>
+    <h1 class="h2 mb-1">Midnight Obsidian &amp; <span class="sn-italic-accent">Cobalt.</span></h1>
+    <p class="sn-muted mb-0">Always-dark editorial design tokens, frosted glass, accessibility controls, and tactile micro-interactions.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn-sn-outline btn-sn-sm" data-contrast-toggle aria-pressed="false"><span data-state-label>High contrast: Off</span></button>
+    <button type="button" class="btn-sn-outline btn-sn-sm" data-text-size-toggle aria-pressed="false"><span data-state-label>Larger text: Off</span></button>
+    <button type="button" class="btn-sn-primary btn-sn-sm" data-drawer-open>Open drawer</button>
+  </div>
+</div>
+
+<section class="mb-5" aria-labelledby="palette-heading">
+  <h2 id="palette-heading" class="h4 mb-3">Colour Tokens</h2>
+  <div class="sn-palette-grid">
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-bg); color: var(--sn-text); border-bottom: 1px solid var(--sn-border);">Base</div><div class="sn-swatch-info"><strong>--sn-bg</strong><br><span class="sn-muted">Page canvas</span></div></div>
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-bg-deep); color: var(--sn-text); border-bottom: 1px solid var(--sn-border);">Vignette</div><div class="sn-swatch-info"><strong>--sn-bg-deep</strong><br><span class="sn-muted">Deep bands</span></div></div>
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-surface); color: var(--sn-text); border-bottom: 1px solid var(--sn-border);">Surface</div><div class="sn-swatch-info"><strong>--sn-surface</strong><br><span class="sn-muted">Cards &amp; sheets</span></div></div>
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-surface-raised); color: var(--sn-text); border-bottom: 1px solid var(--sn-border);">Raised</div><div class="sn-swatch-info"><strong>--sn-surface-raised</strong><br><span class="sn-muted">Inputs &amp; controls</span></div></div>
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-cta-grad); color: var(--sn-text-on-cta);">Electric</div><div class="sn-swatch-info"><strong>--sn-cta-grad</strong><br><span class="sn-muted">Primary CTA</span></div></div>
+    <div class="sn-swatch-card"><div class="sn-swatch-fill" style="background: var(--sn-accent); color: var(--sn-text-on-accent);">Sky Cobalt</div><div class="sn-swatch-info"><strong>--sn-accent</strong><br><span class="sn-muted">Focus, accents, pills</span></div></div>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="components-heading">
+  <h2 id="components-heading" class="h4 mb-3">Controls, Glass &amp; Micro-Interactions</h2>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="sn-glass p-4 rounded-4 h-100">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <button type="button" class="btn-sn-primary" data-fly-demo>Save to closet</button>
+          <button type="button" class="btn-sn-outline" data-confetti-demo>Confetti burst</button>
+          <button type="button" class="btn-sn-ghost" onclick="StyleNest.toast('Frosted toast notification ready.')">Show toast</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="sn-badge sn-badge-cobalt"><span class="sn-radar-dot" aria-hidden="true"></span>Active</span>
+          <span class="sn-badge sn-badge-solid">Solid Sky</span>
+          <span class="sn-badge sn-badge-success">Clean</span>
+          <span class="sn-badge sn-badge-warning">Laundry</span>
+          <span class="sn-badge sn-badge-error">Error</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="sn-card h-100">
+        <div class="sn-kicker mb-2">Typography pairing</div>
+        <div class="sn-display h2 mb-2">Fraunces &amp; <span class="sn-italic-accent">italic.</span></div>
+        <p class="sn-muted small mb-0">UI and body copy use Plus Jakarta Sans with <strong class="sn-num" style="color: var(--sn-text);">12,480</strong> tabular figures for crisp alignment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="states-heading">
+  <h2 id="states-heading" class="h4 mb-3">Loading, Empty &amp; Error States</h2>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="sn-card h-100" aria-busy="true"><div class="sn-skeleton sn-skeleton-img"></div><div class="sn-skeleton sn-skeleton-line"></div><div class="sn-skeleton sn-skeleton-line short"></div></div></div>
+    <div class="col-md-4"><div class="sn-state-box h-100 d-flex flex-column justify-content-center"><div class="sn-state-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a2 2 0 1 1 2 2c-.7.6-2 1.2-2 2.5V10"/><path d="M12 10 3.5 16.5a1 1 0 0 0 .6 1.8h15.8a1 1 0 0 0 .6-1.8L12 10z"/></svg></div><h3 class="h5 mb-1">Empty closet</h3><p class="sn-muted small mb-0">Upload garments to populate your archive.</p></div></div>
+    <div class="col-md-4"><div class="sn-state-box is-error h-100 d-flex flex-column justify-content-center"><div class="sn-state-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg></div><h3 class="h5 mb-1" style="color: var(--sn-error);">Connection error</h3><p class="sn-muted small mb-0">Paired icon + copy keeps state accessible.</p></div></div>
+  </div>
+</section>
+{% endblock %}

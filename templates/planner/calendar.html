@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% set active_nav = "planner" %}
+{% block title %}Planner | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Outfit calendar</span>
+      <h1 class="mb-1">Plan your <span class="sn-italic-accent">week.</span></h1>
+      <p class="mb-0">Schedule outfits ahead and log them straight to your wear history.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('outfits.studio') }}" class="btn-sn-outline btn-sn-sm">Outfit Studio</a>
+      <a href="{{ url_for('planner.insights', tab='history') }}" class="btn-sn-outline btn-sn-sm">Wear history</a>
+      <button type="button" class="btn-sn-primary sn-btn-silk btn-sn-sm" data-open-scheduler>Schedule outfit</button>
+    </div>
+  </div>
+</section>
+
+{% if db_error %}
+  <div class="sn-state-box is-error mb-4" role="alert">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Could not load planner</h2>
+    <p class="sn-muted small mb-0">Database connection is temporarily unavailable. Please try again in a moment.</p>
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Calendar Column -->
+  <div class="col-xl-8">
+    <section class="sn-card" aria-label="Monthly outfit calendar">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <a href="{{ url_for('planner.calendar_view', month=prev_month) }}" class="sn-icon-btn" aria-label="Previous month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </a>
+          <h2 class="h4 mb-0 px-1">{{ month_label }}</h2>
+          <a href="{{ url_for('planner.calendar_view', month=next_month) }}" class="sn-icon-btn" aria-label="Next month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </a>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="sn-badge sn-badge-cobalt sn-num">{{ month_entries_count }} planned</span>
+          {% if forecast.get('available') %}
+            <span class="sn-badge sn-badge-warning">{{ forecast.city }} 7-day forecast</span>
+          {% endif %}
+          <a href="{{ url_for('planner.calendar_view') }}" class="btn-sn-ghost btn-sn-sm">Today</a>
+        </div>
+      </div>
+
+      <!-- Weekday Header (desktop) -->
+      <div class="sn-cal-weekdays d-none d-md-grid" aria-hidden="true">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="sn-cal-grid">
+        {% for week in weeks %}
+          {% for cell in week %}
+            <div
+              class="sn-cal-cell {% if not cell.in_month %}is-outside{% endif %} {% if cell.is_today %}is-today{% endif %} {% if cell.entries %}has-entries{% endif %}"
+              data-cal-date="{{ cell.date }}"
+              tabindex="0"
+              role="button"
+              aria-label="{{ cell.date }}{% if cell.entries %}, {{ cell.entries|length }} outfit planned{% endif %}. Click to schedule."
+            >
+              <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                <span class="sn-cal-day sn-num">{{ cell.day }}</span>
+                {% if cell.weather %}
+                  <span class="sn-cal-weather sn-num" title="{{ cell.weather.condition }} ({{ cell.weather.low }}° to {{ cell.weather.high }}°{{ forecast.unit }})">
+                    {{ cell.weather.high|round|int }}°{% if cell.weather.is_rainy %} · R{% endif %}
+                  </span>
+                {% endif %}
+              </div>
+
+              <div class="sn-cal-entries">
+                {% for entry in cell.entries %}
+                  <div class="sn-cal-pill {% if entry.status == 'worn' %}is-worn{% endif %}">
+                    <span class="text-truncate d-block fw-semibold">{{ entry.title }}</span>
+                    <span class="small d-flex align-items-center justify-content-between gap-1">
+                      <span class="sn-muted">{{ entry.occasion|title }}</span>
+                      {% if entry.status == 'worn' %}
+                        <span style="color: var(--sn-success);">Worn</span>
+                      {% endif %}
+                    </span>
+                    {% if entry['items'] %}
+                      <div class="d-flex gap-1 mt-1">
+                        {% for piece in entry['items'][:3] %}
+                          <img
+                            src="{{ url_for('wardrobe.serve_media', item_id=piece['_id'], variant='thumb') }}"
+                            alt="{{ piece.get('name', '') }}"
+                            class="sn-cal-thumb"
+                            loading="lazy"
+                          >
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% endfor %}
+      </div>
+      <p class="sn-muted small mt-3 mb-0">Tip: Click any date to prefill the scheduler. Forecast temperatures update automatically when your city is set in <a href="{{ url_for('auth.settings') }}">Settings</a>.</p>
+    </section>
+
+    <!-- Upcoming Planned List -->
+    <section class="sn-card mt-4" aria-labelledby="upcoming-heading">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 id="upcoming-heading" class="h5 mb-0">Upcoming &amp; scheduled looks</h2>
+        <span class="sn-muted small sn-num">{{ upcoming_entries|length }} entries</span>
+      </div>
+
+      {% if upcoming_entries %}
+        <div class="d-grid gap-3">
+          {% for entry in upcoming_entries %}
+            <article class="sn-timeline-card">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="sn-badge {% if entry.status == 'worn' %}sn-badge-success{% else %}sn-badge-cobalt{% endif %} sn-num">{{ entry.date }}</span>
+                    <span class="sn-badge sn-badge-warning">{{ entry.occasion|title }}</span>
+                    {% if entry.status == 'worn' %}
+                      <span class="sn-badge sn-badge-success">Logged as worn</span>
+                    {% endif %}
+                  </div>
+                  <h3 class="h6 mb-0">{{ entry.title }}</h3>
+                  {% if entry.notes %}
+                    <p class="sn-muted small mb-0 mt-1">{{ entry.notes }}</p>
+                  {% endif %}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  {% if entry.status != 'worn' %}
+                    <form method="post" action="{{ url_for('planner.mark_planned_worn', entry_id=entry.id) }}" class="m-0">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn-sn-outline btn-sn-sm">Mark as worn</button>
+                    </form>
+                  {% endif %}
+                  <form method="post" action="{{ url_for('planner.delete_planned', entry_id=entry.id) }}" class="m-0" onsubmit="return confirm('Remove this scheduled outfit?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-sn-ghost btn-sn-sm" style="color: var(--sn-error);">Remove</button>
+                  </form>
+                </div>
+              </div>
+              {% if entry['items'] %}
+                <div class="d-flex flex-wrap gap-2">
+                  {% for piece in entry['items'] %}
+                    <a href="{{ url_for('wardrobe.detail', item_id=piece['_id']) }}" class="sn-mini-piece text-decoration-none">
+                      <img src="{{ url_for('wardrobe.serve_media', item_id=piece['_id'], variant='thumb') }}" alt="{{ piece.get('name', '') }}" loading="lazy">
+                      <span class="small text-truncate">{{ piece.get('name', 'Garment') }}</span>
+                    </a>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sn-state-box">
+          <h3 class="h6 mb-1">Nothing scheduled yet</h3>
+          <p class="sn-muted small mb-3">Pick a date on the calendar or use the form beside it to plan your next outfit.</p>
+          <button type="button" class="btn-sn-primary btn-sn-sm" data-open-scheduler>Plan first outfit</button>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Scheduler Sidebar Form -->
+  <div class="col-xl-4">
+    <section id="sn-scheduler-card" class="sn-card sn-sticky-card" aria-labelledby="schedule-heading">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 id="schedule-heading" class="h5 mb-0">Schedule an outfit</h2>
+        <span class="sn-badge sn-badge-cobalt">Planner</span>
+      </div>
+
+      {% if not clean_items and not saved_outfits %}
+        <div class="sn-state-box">
+          <h3 class="h6 mb-1">Your wardrobe is empty</h3>
+          <p class="sn-muted small mb-3">Upload a few clean garments or save an outfit in Outfit Studio first.</p>
+          <a href="{{ url_for('wardrobe.upload') }}" class="btn-sn-primary btn-sn-sm">Upload garments</a>
+        </div>
+      {% else %}
+        <form method="post" action="{{ url_for('planner.schedule') }}" class="d-grid gap-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div>
+            <label class="sn-label" for="plan-date">Date</label>
+            <input class="sn-input" type="date" id="plan-date" name="date" value="{{ prefill_date }}" required>
+          </div>
+
+          <div>
+            <label class="sn-label" for="plan-title">Title (optional)</label>
+            <input class="sn-input" type="text" id="plan-title" name="title" maxlength="80" placeholder="e.g. Monday presentation look">
+          </div>
+
+          <div>
+            <label class="sn-label" for="plan-occasion">Occasion</label>
+            <select class="sn-select" id="plan-occasion" name="occasion">
+              {% for key, label in occasions %}
+                <option value="{{ key }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          {% if saved_outfits %}
+            <div class="d-flex gap-2" role="tablist" aria-label="Outfit source">
+              <button type="button" class="btn-sn-outline btn-sn-sm flex-grow-1 is-selected" data-plan-mode="saved">Saved outfit</button>
+              <button type="button" class="btn-sn-outline btn-sn-sm flex-grow-1" data-plan-mode="items">Pick pieces</button>
+            </div>
+          {% endif %}
+
+          {% if saved_outfits %}
+            <div id="plan-saved-wrap">
+              <label class="sn-label" for="plan-outfit-id">Choose saved outfit</label>
+              <select class="sn-select" id="plan-outfit-id" name="outfit_id">
+                <option value="">Select an outfit</option>
+                {% for o in saved_outfits %}
+                  <option value="{{ o['_id'] }}">{{ o.get('name', 'Saved look') }} ({{ o.get('occasion', 'casual')|title }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
+
+          <div id="plan-items-wrap" class="{% if saved_outfits %}d-none{% endif %}">
+            <div class="sn-label mb-2">Pick clean garments</div>
+            <div class="sn-pick-grid">
+              {% for item in clean_items %}
+                <label class="sn-pick-item">
+                  <input type="checkbox" name="item_ids" value="{{ item['_id'] }}" class="sn-pick-check">
+                  <img src="{{ url_for('wardrobe.serve_media', item_id=item['_id'], variant='thumb') }}" alt="{{ item.get('name', '') }}" loading="lazy">
+                  <span class="small text-truncate">{{ item.get('name', 'Garment') }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <label class="sn-label" for="plan-notes">Notes (optional)</label>
+            <textarea class="sn-input" id="plan-notes" name="notes" rows="2" maxlength="240" placeholder="Venue, weather note, or accessory reminder…"></textarea>
+          </div>
+
+          <button type="submit" class="btn-sn-primary w-100">Save to calendar</button>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/planner.js', v=asset_v) }}" defer></script>
+{% endblock %}

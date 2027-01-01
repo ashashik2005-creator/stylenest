@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% set active_nav = "upload" %}
+{% block title %}Add Clothes | {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="sn-upload-shell">
+<section class="sn-page-hero sn-page-hero-center">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <span class="sn-kicker">Wardrobe upload</span>
+    <h1 class="mb-1">Add <span class="sn-italic-accent">clothes.</span></h1>
+    <p class="mb-0">Snap or drop a photo to confirm the type and colour in seconds.</p>
+  </div>
+</section>
+
+  <!-- Centered 2-Button Upload Area -->
+  <div id="sn-dropzone" class="sn-dropzone mb-4" tabindex="0" role="button" aria-label="Drop clothing photos here or click to browse">
+    <div class="sn-state-icon mb-3" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    </div>
+    <h2 class="h5 mb-3">Drop a photo or snap with camera</h2>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <label class="btn-sn-primary m-0" for="sn-file-input">
+        Choose photo
+        <input type="file" id="sn-file-input" class="visually-hidden" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple>
+      </label>
+      <button type="button" id="sn-open-camera" class="btn-sn-outline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Take photo</span>
+      </button>
+      <input type="file" id="sn-camera-input" class="visually-hidden" accept="image/*" capture="environment">
+    </div>
+  </div>
+
+  <!-- Live Camera Capture Modal -->
+  <div id="sn-camera-modal" class="sn-camera-modal" role="dialog" aria-modal="true" aria-labelledby="sn-camera-title" hidden>
+    <div class="sn-camera-backdrop" data-camera-close></div>
+    <div class="sn-camera-dialog">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <h2 id="sn-camera-title" class="h5 mb-0">Take photo</h2>
+        <button type="button" class="sn-icon-btn" data-camera-close aria-label="Close camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sn-camera-stage">
+        <video id="sn-camera-video" class="sn-camera-video" autoplay playsinline muted></video>
+        <div class="sn-camera-guide" aria-hidden="true">
+          <span class="sn-camera-guide-label">One item, plain background</span>
+        </div>
+        <div id="sn-camera-status" class="sn-camera-status" hidden></div>
+      </div>
+      <div class="d-flex align-items-center justify-content-between gap-2 mt-3">
+        <button type="button" id="sn-camera-flip" class="btn-sn-ghost btn-sn-sm">Flip</button>
+        <button type="button" id="sn-camera-capture" class="sn-camera-shutter" aria-label="Capture photo">
+          <span></span>
+        </button>
+        <button type="button" id="sn-camera-fallback" class="btn-sn-outline btn-sn-sm">Gallery</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Crop & Rotate Modal (multi-item friendly) -->
+  <div id="sn-crop-modal" class="sn-camera-modal" role="dialog" aria-modal="true" aria-labelledby="sn-crop-title" hidden>
+    <div class="sn-camera-backdrop" data-crop-close></div>
+    <div class="sn-camera-dialog sn-crop-dialog">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <h2 id="sn-crop-title" class="h5 mb-0">Crop one item</h2>
+        <button type="button" class="sn-icon-btn" data-crop-close aria-label="Close crop tool">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="small sn-muted mb-2">Drag the box around a single item. Colour will be detected only inside the crop.</p>
+      <div id="sn-crop-stage" class="sn-crop-stage">
+        <canvas id="sn-crop-canvas" class="sn-crop-canvas"></canvas>
+        <div id="sn-crop-box" class="sn-crop-box" role="application" aria-label="Crop area">
+          <span class="sn-crop-handle sn-crop-nw" data-handle="nw"></span>
+          <span class="sn-crop-handle sn-crop-ne" data-handle="ne"></span>
+          <span class="sn-crop-handle sn-crop-sw" data-handle="sw"></span>
+          <span class="sn-crop-handle sn-crop-se" data-handle="se"></span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+        <div class="d-flex gap-2">
+          <button type="button" id="sn-crop-rotate" class="btn-sn-ghost btn-sn-sm">Rotate 90°</button>
+          <button type="button" id="sn-crop-reset" class="btn-sn-ghost btn-sn-sm">Reset</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="sn-crop-add-copy" class="btn-sn-outline btn-sn-sm">Save as extra item</button>
+          <button type="button" id="sn-crop-apply" class="btn-sn-primary btn-sn-sm">Use crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Ready-to-Save Queue -->
+  <div id="sn-queue-section" class="d-none">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h2 class="h5 mb-0">Ready (<span id="sn-queue-count" class="sn-num">0</span>)</h2>
+      <div class="d-flex gap-2">
+        <button type="button" id="sn-clear-queue" class="btn-sn-ghost btn-sn-sm">Clear</button>
+        <button type="button" id="sn-upload-all" class="btn-sn-primary">Save to closet</button>
+      </div>
+    </div>
+
+    <div id="sn-upload-progress-wrap" class="mb-3 d-none">
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span id="sn-upload-progress-label">Saving…</span>
+        <span id="sn-upload-progress-pct" class="sn-num">0%</span>
+      </div>
+      <div class="sn-progress">
+        <div id="sn-upload-progress-bar" class="sn-progress-bar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div id="sn-queue-list" class="d-grid gap-3"></div>
+  </div>
+
+  <!-- Saved confirmation strip -->
+  <div id="sn-uploaded-section" class="d-none mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h2 class="h5 mb-0">Added to your closet</h2>
+      <a href="{{ url_for('wardrobe.index') }}" class="btn-sn-outline btn-sn-sm">View closet</a>
+    </div>
+    <div id="sn-uploaded-grid" class="sn-wardrobe-grid"></div>
+  </div>
+
+  <!-- No-JS fallback form -->
+  <noscript>
+    <form method="post" action="{{ url_for('wardrobe.upload') }}" enctype="multipart/form-data" class="sn-card mt-4 d-grid gap-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="sn-label" for="fallback-image">Photo</label>
+        <input class="sn-input" type="file" id="fallback-image" name="image" accept="image/jpeg,image/png" required>
+      </div>
+      <div>
+        <label class="sn-label" for="fallback-name">Name</label>
+        <input class="sn-input" type="text" id="fallback-name" name="name" required>
+      </div>
+      <div>
+        <label class="sn-label" for="fallback-cat">Type</label>
+        <select class="sn-select" id="fallback-cat" name="category" required>
+          {% for key, label in categories %}
+            <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn-sn-primary">Save</button>
+    </form>
+  </noscript>
+</div>
+
+<script id="sn-upload-config" type="application/json">
+  {{ {
+    "uploadUrl": url_for("wardrobe.upload_api"),
+    "analyzeUrl": url_for("wardrobe.analyze_upload"),
+    "categories": categories,
+    "seasons": seasons,
+    "occasions": occasions,
+    "colours": colour_palette,
+    "modelAvailable": model_status.available,
+    "maxUploadBytes": config.MAX_CONTENT_LENGTH
+  } | tojson }}
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/upload.js', v=asset_v) }}"></script>
+{% endblock %}

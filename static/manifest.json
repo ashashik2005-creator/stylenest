@@ -1,0 +1,24 @@
+{
+  "name": "StyleNest",
+  "short_name": "StyleNest",
+  "description": "Where every outfit finds its way home. AI-assisted wardrobe and outfit studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C0B0C",
+  "theme_color": "#0C0B0C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

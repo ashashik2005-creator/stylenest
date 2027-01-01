@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% set active_nav = "insights" %}
+{% block title %}History &amp; Insights | {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="sn-page-hero">
+  <div class="sn-page-hero-glow" aria-hidden="true"></div>
+  <div class="sn-page-hero-inner">
+    <div>
+      <span class="sn-kicker mb-2">Wardrobe analytics</span>
+      <h1 class="mb-1">History &amp; <span class="sn-italic-accent">insights.</span></h1>
+      <p class="mb-0">Live metrics from your real clothes, wear logs, and feedback.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('planner.calendar_view') }}" class="btn-sn-outline btn-sn-sm">Open Planner</a>
+      <a href="{{ url_for('outfits.studio') }}" class="btn-sn-primary sn-btn-silk btn-sn-sm">Outfit Studio</a>
+    </div>
+  </div>
+</section>
+
+{% if db_error %}
+  <div class="sn-state-box is-error mb-4" role="alert">
+    <h2 class="h5 mb-1" style="color: var(--sn-error);">Could not load analytics</h2>
+    <p class="sn-muted small mb-0">Database connection is temporarily unavailable. Please try again shortly.</p>
+  </div>
+{% endif %}
+
+<!-- Tab Switch -->
+<div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Insights view">
+  <button
+    type="button"
+    role="tab"
+    id="tab-overview"
+    aria-selected="{{ 'true' if active_tab == 'overview' else 'false' }}"
+    aria-controls="panel-overview"
+    class="btn-sn-outline btn-sn-sm {% if active_tab == 'overview' %}is-selected{% endif %}"
+    data-insights-tab="overview"
+  >
+    Insights &amp; charts
+  </button>
+  <button
+    type="button"
+    role="tab"
+    id="tab-history"
+    aria-selected="{{ 'true' if active_tab == 'history' else 'false' }}"
+    aria-controls="panel-history"
+    class="btn-sn-outline btn-sn-sm {% if active_tab == 'history' %}is-selected{% endif %}"
+    data-insights-tab="history"
+  >
+    Wear history (<span class="sn-num">{{ summary.total_wear_logs }}</span>)
+  </button>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="{% if active_tab != 'overview' %}d-none{% endif %}">
+  <!-- KPI Grid -->
+  <div class="sn-stat-grid mb-4">
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.total_wear_logs }}</div>
+      <div class="sn-stat-label">Outfits logged</div>
+    </div>
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.streak.current }}<span class="small fw-normal">d</span></div>
+      <div class="sn-stat-label">Current streak</div>
+    </div>
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.streak.longest }}<span class="small fw-normal">d</span></div>
+      <div class="sn-stat-label">Longest streak</div>
+    </div>
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.utilization_pct }}%</div>
+      <div class="sn-stat-label">Closet worn</div>
+    </div>
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.unworn_alerts|length }}</div>
+      <div class="sn-stat-label">Unworn alerts</div>
+    </div>
+    <div class="sn-stat-card">
+      <div class="sn-stat-value">{{ summary.likes }} / {{ summary.dislikes }}</div>
+      <div class="sn-stat-label">Likes / Dislikes</div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1: Monthly Wear Activity + Occasion Mix -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <section class="sn-card h-100" aria-labelledby="monthly-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="monthly-heading" class="h5 mb-0">Wear activity (last 6 months)</h2>
+          <span class="sn-badge sn-badge-cobalt sn-num">{{ summary.total_wear_logs }} total</span>
+        </div>
+
+        {% if summary.total_wear_logs > 0 %}
+          <div class="sn-vchart" role="img" aria-label="Monthly outfits worn over the last 6 months">
+            {% for m in summary.monthly %}
+              <div class="sn-vchart-col">
+                <span class="sn-vchart-val sn-num">{{ m.count }}</span>
+                <div class="sn-vchart-track">
+                  <div class="sn-vchart-fill" style="--bar-pct: {{ m.height_pct }}%;" title="{{ m.full_label }}: {{ m.count }} worn"></div>
+                </div>
+                <span class="sn-vchart-label">{{ m.label }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">No wear logs yet</h3>
+            <p class="sn-muted small mb-3">Mark an outfit as worn in Outfit Studio or Planner to start tracking monthly trends and streaks.</p>
+            <a href="{{ url_for('outfits.studio') }}" class="btn-sn-primary btn-sn-sm">Open Outfit Studio</a>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="sn-card h-100" aria-labelledby="occasion-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="occasion-heading" class="h5 mb-0">By occasion</h2>
+          <span class="sn-muted small">Logged wears</span>
+        </div>
+
+        {% if summary.occasions %}
+          <div class="d-grid gap-3">
+            {% for occ in summary.occasions %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold">{{ occ.label }}</span>
+                  <span class="sn-muted sn-num">{{ occ.count }} ({{ occ.share_pct }}%)</span>
+                </div>
+                <div class="sn-progress">
+                  <div class="sn-progress-bar" style="width: {{ occ.share_pct }}%;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">No occasion data yet</h3>
+            <p class="sn-muted small mb-0">Log outfits by occasion (college, office, casual, festive…) to see what you dress for most.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <!-- Charts Row 2: Category Distribution + Colour Palette -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <section class="sn-card h-100" aria-labelledby="category-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="category-heading" class="h5 mb-0">Wardrobe by category</h2>
+          <span class="sn-muted small sn-num">{{ summary.total_items }} items</span>
+        </div>
+
+        {% if summary.categories %}
+          <div class="d-grid gap-3">
+            {% for cat in summary.categories %}
+              <div>
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold">{{ cat.label }}</span>
+                  <span class="sn-muted sn-num">{{ cat.count }} pcs · {{ cat.wears }} wears</span>
+                </div>
+                <div class="sn-progress">
+                  <div class="sn-progress-bar" style="width: {{ cat.share_pct }}%;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">Add garments to see category balance</h3>
+            <p class="sn-muted small mb-3">Upload clothes so StyleNest can map your tops, bottoms, footwear, and accessories.</p>
+            <a href="{{ url_for('wardrobe.upload') }}" class="btn-sn-primary btn-sn-sm">Upload garments</a>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-6">
+      <section class="sn-card h-100" aria-labelledby="colour-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="colour-heading" class="h5 mb-0">Dominant colour palette</h2>
+          <span class="sn-muted small">AI detected</span>
+        </div>
+
+        {% if summary.colours %}
+          <div class="d-grid gap-3">
+            {% for col in summary.colours %}
+              <div>
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                  <span class="d-inline-flex align-items-center gap-2 fw-semibold">
+                    <span class="sn-swatch" style="background: {{ col.hex }};" aria-hidden="true"></span>
+                    <span>{{ col.name }}</span>
+                  </span>
+                  <span class="sn-muted sn-num">{{ col.count }} ({{ col.share_pct }}%)</span>
+                </div>
+                <div class="sn-progress">
+                  <div class="sn-progress-bar" style="width: {{ col.share_pct }}%; background: {{ col.hex }};"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">No colour data yet</h3>
+            <p class="sn-muted small mb-0">Colours are detected automatically when you upload garment photos.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <!-- Most Worn & Unworn Alerts -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="sn-card h-100" aria-labelledby="most-worn-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="most-worn-heading" class="h5 mb-0">Most-worn pieces</h2>
+          <span class="sn-badge sn-badge-success">Rotation stars</span>
+        </div>
+
+        {% if summary.most_worn %}
+          <div class="sn-mini-grid">
+            {% for item in summary.most_worn %}
+              <a href="{{ url_for('wardrobe.detail', item_id=item['_id']) }}" class="sn-mini-card text-decoration-none">
+                <img src="{{ url_for('wardrobe.serve_media', item_id=item['_id'], variant='thumb') }}" alt="{{ item.get('name', '') }}" loading="lazy">
+                <div class="mt-2">
+                  <div class="small fw-semibold text-truncate" style="color: var(--sn-text);">{{ item.get('name', 'Garment') }}</div>
+                  <div class="small sn-muted sn-num">{{ item.get('wear_count', 0) }} wears</div>
+                </div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">No wear counts yet</h3>
+            <p class="sn-muted small mb-0">Your most-loved pieces appear here as soon as you log outfits as worn.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="col-lg-6">
+      <section class="sn-card h-100" aria-labelledby="unworn-heading">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 id="unworn-heading" class="h5 mb-0">Unworn-item alerts</h2>
+          <span class="sn-badge sn-badge-warning">{{ summary.stale_days }}+ days / never</span>
+        </div>
+
+        {% if summary.unworn_alerts %}
+          <div class="d-grid gap-2">
+            {% for alert in summary.unworn_alerts %}
+              <div class="sn-alert-row">
+                <a href="{{ url_for('wardrobe.detail', item_id=alert['item']['_id']) }}" class="d-flex align-items-center gap-3 text-decoration-none min-w-0 flex-grow-1">
+                  <img src="{{ url_for('wardrobe.serve_media', item_id=alert['item']['_id'], variant='thumb') }}" alt="{{ alert['item'].get('name', '') }}" class="sn-alert-thumb" loading="lazy">
+                  <div class="min-w-0">
+                    <div class="small fw-semibold text-truncate" style="color: var(--sn-text);">{{ alert['item'].get('name', 'Garment') }}</div>
+                    <div class="small sn-muted">{{ alert.reason }}</div>
+                  </div>
+                </a>
+                <a href="{{ url_for('outfits.studio', lock=alert['item']['_id']) }}" class="btn-sn-outline btn-sn-sm flex-shrink-0">Style it</a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sn-state-box">
+            <h3 class="h6 mb-1">Every piece is in rotation</h3>
+            <p class="sn-muted small mb-0">Nice! No items have been sitting idle for {{ summary.stale_days }}+ days.</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TIMELINE TAB -->
+<div id="panel-history" role="tabpanel" aria-labelledby="tab-history" class="{% if active_tab != 'history' %}d-none{% endif %}">
+  <section class="sn-card" aria-labelledby="history-heading">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <h2 id="history-heading" class="h5 mb-0">Wear history timeline</h2>
+      <span class="sn-badge sn-badge-cobalt sn-num">{{ history_entries|length }} entries</span>
+    </div>
+
+    {% if history_entries %}
+      <div class="sn-timeline">
+        {% for entry in history_entries %}
+          <article class="sn-timeline-card">
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  <span class="sn-badge sn-badge-cobalt sn-num">{{ entry.worn_date }}</span>
+                  <span class="sn-badge sn-badge-warning">{{ (entry.occasion or 'casual')|title }}</span>
+                  {% if entry.weather_snapshot and entry.weather_snapshot.get('available') %}
+                    <span class="sn-muted small sn-num">
+                      {{ entry.weather_snapshot.temp }}°{{ entry.weather_snapshot.unit }} · {{ entry.weather_snapshot.condition }}
+                    </span>
+                  {% endif %}
+                </div>
+                {% if entry.notes %}
+                  <p class="sn-muted small mb-0">{{ entry.notes }}</p>
+                {% endif %}
+              </div>
+              <form method="post" action="{{ url_for('planner.delete_history', entry_id=entry.id) }}" class="m-0" onsubmit="return confirm('Delete this wear log and decrement garment wear counts?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-sn-ghost btn-sn-sm" style="color: var(--sn-error);">Delete</button>
+              </form>
+            </div>
+            {% if entry['items'] %}
+              <div class="d-flex flex-wrap gap-2">
+                {% for piece in entry['items'] %}
+                  <a href="{{ url_for('wardrobe.detail', item_id=piece['_id']) }}" class="sn-mini-piece text-decoration-none">
+                    <img src="{{ url_for('wardrobe.serve_media', item_id=piece['_id'], variant='thumb') }}" alt="{{ piece.get('name', '') }}" loading="lazy">
+                    <span class="small text-truncate">{{ piece.get('name', 'Garment') }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="sn-muted small mb-0">Linked garments were removed from the closet.</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sn-state-box">
+        <h3 class="h6 mb-1">No wear history logged yet</h3>
+        <p class="sn-muted small mb-3">Tap "Mark as worn" on Today's Outfit, inside Outfit Studio, or on any planned calendar entry.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="{{ url_for('outfits.studio') }}" class="btn-sn-primary btn-sn-sm">Open Outfit Studio</a>
+          <a href="{{ url_for('planner.calendar_view') }}" class="btn-sn-outline btn-sn-sm">Open Planner</a>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/planner.js', v=asset_v) }}" defer></script>
+{% endblock %}

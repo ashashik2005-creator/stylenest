@@ -1,0 +1,485 @@
+{% extends "base_public.html" %}
+{% block title %}{{ app_name }} | {{ app_tagline }}{% endblock %}
+
+{% block content %}
+<!-- Signature Slow Cosmic Logo Intro (starfield -> glowing StyleNest logo slow turn -> style [logo] nest -> merge -> slow dissolve into hero) -->
+<div id="sn-preloader" class="sn-preloader sn-intro" aria-hidden="true">
+  <canvas class="sn-intro-stars" aria-hidden="true"></canvas>
+  <div class="sn-intro-glow" aria-hidden="true"></div>
+  <div class="sn-intro-lockup">
+    <span class="sn-intro-wing is-left">
+      <span class="sn-intro-text is-main">style</span>
+    </span>
+    <span class="sn-intro-logo-slot" aria-hidden="true">
+      <img src="{{ url_for('static', filename='img/logo.svg', v=asset_v) }}" alt="" class="sn-intro-emblem">
+    </span>
+    <span class="sn-intro-wing is-right">
+      <span class="sn-intro-text is-accent">nest</span>
+      <span class="sn-intro-spark" aria-hidden="true"></span>
+    </span>
+  </div>
+</div>
+
+<!-- SEAMLESS COSMIC FLOW: Hero + 7-Ring Seed of Life share ONE continuous obsidian starfield (zero lines, zero seam!) -->
+<div class="sn-cosmic-flow">
+  <canvas id="sn-hero-canvas" class="sn-sc-starfield sn-cosmic-stars" aria-hidden="true"></canvas>
+
+  <!-- 1. HERO — Sculpted 3D woven violet silk mesh + interactive 3D StyleNest logo sculpture -->
+  <section id="home" class="sn-hero-couple sn-hero-sculpture" aria-labelledby="hero-heading">
+    <img
+      src="{{ url_for('static', filename='img/hero-nebula-mesh.jpg', v=asset_v) }}"
+      alt=""
+      aria-hidden="true"
+      class="sn-hero-mesh-bg"
+      fetchpriority="high"
+      decoding="async"
+    >
+    <div class="sn-couple-glow" aria-hidden="true"></div>
+
+  <div class="sn-couple-inner">
+    <!-- Top: Editorial luxury wordmark + refined tagline -->
+    <div class="sn-couple-head">
+      <h1 id="hero-heading" class="sn-couple-title">
+        <span class="sn-wt-main">style</span><em class="sn-wt-accent">nest</em>
+      </h1>
+      <p class="sn-couple-sub">{{ app_tagline }}</p>
+    </div>
+
+    <!-- Center: Interactive 3D StyleNest Emblem Sculpture over the woven violet mesh -->
+    <div class="sn-couple-stage">
+      <div class="sn-logo-sculpture" aria-label="StyleNest interactive emblem">
+        <div class="sn-lsc-halo" aria-hidden="true"></div>
+        <div class="sn-lsc-ring sn-lsc-ring-1" aria-hidden="true">
+          <span class="sn-lsc-node"></span>
+        </div>
+        <div class="sn-lsc-ring sn-lsc-ring-2" aria-hidden="true">
+          <span class="sn-lsc-node is-sm"></span>
+          <span class="sn-lsc-node is-alt"></span>
+        </div>
+        <div class="sn-lsc-core" aria-hidden="true">
+          <div class="sn-lsc-sheen"></div>
+          <img
+            src="{{ url_for('static', filename='img/logo.svg', v=asset_v) }}"
+            alt="StyleNest hanger-nest emblem"
+            class="sn-lsc-mark"
+            decoding="async"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Minimalist bottom-right CTA pill -->
+    <div class="sn-couple-foot">
+      <div class="sn-bleed-cta-row">
+        <a href="{{ url_for('auth.register' if not current_user else 'dashboard.home') }}" class="btn-sn-primary btn-sn-lg" data-magnetic>
+          {{ 'Open my closet' if current_user else 'Get Started' }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1B. SCROLL-SCRUBBED 7-RING SEED OF LIFE (Image 1 black -> 2 far edges -> 3 wide bright -> 4 clean gap ring -> 5 Seed of Life!) -->
+<section id="rings" class="sn-rings-section" aria-label="Colour, weather and wardrobe alignment">
+  <div class="sn-rings-sticky">
+    <div class="sn-rings-aura" aria-hidden="true"></div>
+    <div class="sn-rings-stage" aria-hidden="true">
+      <svg class="sn-rings-svg" viewBox="0 0 600 600" fill="none">
+        <g class="sn-rings-wheel">
+          <circle class="sn-ring-c" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="0" data-dy="-1" data-delay="0.06" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="0.866025" data-dy="-0.5" data-delay="0.05" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="0.866025" data-dy="0.5" data-delay="0.01" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="0" data-dy="1" data-delay="0.00" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="-0.866025" data-dy="0.5" data-delay="0.01" cx="300" cy="300" r="78" />
+          <circle class="sn-ring-o" data-dx="-0.866025" data-dy="-0.5" data-delay="0.05" cx="300" cy="300" r="78" />
+        </g>
+      </svg>
+    </div>
+    <p class="sn-rings-caption">Colours, weather and your closet, aligned.</p>
+  </div>
+</section>
+
+<!-- 2. EDITORIAL STATEMENT — Balanced 2-col layout: headline left + creative floating look constellation right (seamless inside .sn-cosmic-flow) -->
+<section class="sn-sc-statement">
+  <div class="sn-sc-container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="sn-sc-statement-title">
+          <span>
+            Wear
+            <span class="sn-sc-inline-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a2 2 0 1 1 2 2c-.7.6-2 1.2-2 2.5V10"/><path d="M12 10 3.5 16.5a1 1 0 0 0 .6 1.8h15.8a1 1 0 0 0 .6-1.8L12 10z"/></svg>
+            </span>
+            Better
+          </span>
+          <span>Outfits <em class="sn-sc-serif-muted">Every</em></span>
+          <span>
+            Single
+            <span class="sn-sc-inline-pill is-accent" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            </span>
+            Day
+          </span>
+        </h2>
+        <p class="sn-sc-statement-copy">
+          Snap photos of your clothes once. StyleNest spots their colours, checks your weather, skips what is in the laundry, and shows you what to wear so getting ready feels calm and effortless.
+        </p>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="sn-constellation" aria-hidden="true">
+          <div class="sn-const-ring sn-const-r1"><span class="sn-const-dot"></span></div>
+          <div class="sn-const-ring sn-const-r2"><span class="sn-const-dot is-soft"></span></div>
+
+          <!-- Center glowing match badge -->
+          <div class="sn-const-core">
+            <strong class="sn-num">94%</strong>
+            <span>Match</span>
+          </div>
+
+          <!-- Floating mini look card: Men's Office Pick -->
+          <div class="sn-const-card sn-const-c1">
+            <img src="{{ url_for('static', filename='img/hero-men.png', v=asset_v) }}" alt="" class="sn-const-thumb">
+            <div>
+              <div class="sn-const-title">Workday Look</div>
+              <div class="sn-const-meta">22°C · Clean</div>
+            </div>
+          </div>
+
+          <!-- Floating mini look card: Women's Evening Pick -->
+          <div class="sn-const-card sn-const-c2">
+            <img src="{{ url_for('static', filename='img/hero-women.png', v=asset_v) }}" alt="" class="sn-const-thumb">
+            <div>
+              <div class="sn-const-title">Evening Dress</div>
+              <div class="sn-const-meta">Satin · Ready</div>
+            </div>
+          </div>
+
+          <!-- Floating colour palette strip -->
+          <div class="sn-const-palette">
+            <span class="sn-chip-dot sn-dot-slate"></span>
+            <span class="sn-chip-dot sn-dot-ivory"></span>
+            <span class="sn-chip-dot sn-dot-lavender"></span>
+            <span class="sn-chip-dot sn-dot-plum"></span>
+            <span class="small ms-1">Colours match</span>
+          </div>
+
+          <!-- Floating status pill -->
+          <div class="sn-const-pill">
+            <span class="sn-radar-dot"></span>
+            <span>Skips laundry automatically</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- 3. HOW IT WORKS — Clean 4-column side-by-side lavender-rim cards (100% visible & smoothly spotlighted) -->
+<section id="how-it-works" class="sn-sc-hw">
+  <div class="sn-sc-hw-bg-text" aria-hidden="true">
+    <span>Simple</span>
+    <span>Every <em class="sn-sc-serif-muted">Morning</em></span>
+  </div>
+
+  <div class="sn-sc-container position-relative" style="z-index: 2;">
+    <div class="sn-sc-hw-grid">
+      <div class="sn-sc-rim-card">
+        <div class="sn-sc-rim-inner">
+          <div class="sn-sc-step-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </div>
+          <h3 class="h4 mb-2">1. Add your clothes</h3>
+          <p class="sn-muted small mb-0">Upload several photos at once or snap directly with your phone camera. Everything stays private inside your own account.</p>
+          <div class="sn-sc-micro-chip mt-3">
+            <span class="sn-radar-dot" aria-hidden="true"></span>
+            <span>Phone &amp; laptop ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-sc-rim-card sn-sc-stagger-down">
+        <div class="sn-sc-rim-inner">
+          <div class="sn-sc-step-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <h3 class="h4 mb-2">2. Finds colours &amp; types</h3>
+          <p class="sn-muted small mb-0">Spots the main colour and suggests whether it is a shirt, jacket, dress, or shoes. You can change any label in one tap.</p>
+          <div class="sn-sc-micro-chip mt-3">
+            <span class="sn-sc-white-pill">Editable</span>
+            <span>Quick tagging</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-sc-rim-card">
+        <div class="sn-sc-rim-inner">
+          <div class="sn-sc-step-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+          </div>
+          <h3 class="h4 mb-2">3. Picks for today</h3>
+          <p class="sn-muted small mb-0">Matches colours, occasion, and live weather, including rain alerts, while leaving out anything currently in the wash.</p>
+          <div class="sn-sc-micro-chip mt-3">
+            <span class="sn-sc-white-pill">Lock an item</span>
+            <span>Surprise me</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-sc-rim-card sn-sc-stagger-down">
+        <div class="sn-sc-rim-inner">
+          <div class="sn-sc-step-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <h3 class="h4 mb-2">4. Plan &amp; track</h3>
+          <p class="sn-muted small mb-0">Plan outfits on a calendar, log what you wear, check your favourite pieces, and build a packing list before any trip.</p>
+          <div class="sn-sc-micro-chip mt-3">
+            <span class="sn-num fw-semibold">Share</span>
+            <span>Outfit cards</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. STACKED COSMIC SHOWCASE BANNERS (Banner 1: Your wardrobe + Phone Preview | Banner 2: Your insights + Tablet Dashboard Preview) -->
+<section class="sn-sc-stack-section sn-showcase-deck">
+  <div class="sn-sc-container">
+
+    <!-- Banner 1: Your wardrobe + rising Smartphone Preview -->
+    <article class="sn-sc-neon-card sn-deck-card sn-deck-b1">
+      <div class="sn-sc-neon-glow" aria-hidden="true"></div>
+      <div class="sn-deck-inner">
+        <div class="sn-deck-stars" aria-hidden="true"></div>
+        <div class="sn-deck-beam is-phone" aria-hidden="true"></div>
+        <svg class="sn-deck-orbits" viewBox="0 0 800 800" fill="none" aria-hidden="true">
+          <circle cx="520" cy="420" r="190"/>
+          <circle cx="520" cy="420" r="290"/>
+          <circle cx="520" cy="420" r="395"/>
+        </svg>
+
+        <div class="sn-deck-grid">
+          <div class="sn-deck-copy">
+            <span class="sn-sc-eyebrow">Your wardrobe</span>
+            <h2 class="sn-deck-h2">Dress Effortlessly<br>Every Day</h2>
+            <p class="sn-deck-p">Your clothes, matched by colour and weather.</p>
+            <a href="{{ url_for('auth.register' if not current_user else 'dashboard.home') }}" class="btn-sn-primary" data-magnetic>
+              {{ 'Open my closet' if current_user else 'Build your closet' }}
+            </a>
+          </div>
+
+          <div class="sn-deck-visual is-phone">
+            <div class="sn-mock-phone" aria-label="StyleNest mobile app preview">
+              <div class="sn-mp-island" aria-hidden="true"></div>
+              <div class="sn-mp-status" aria-hidden="true">
+                <span>9:41</span>
+                <span class="sn-mp-bars"><i></i><i></i><i></i></span>
+              </div>
+              <div class="sn-mp-head">
+                <div class="sn-mp-user">
+                  <span class="sn-mp-avatar">
+                    <img src="{{ url_for('static', filename='img/logo.svg', v=asset_v) }}" alt="">
+                  </span>
+                  <div>
+                    <strong>Your Closet</strong>
+                  </div>
+                </div>
+                <span class="sn-mp-bell" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                </span>
+              </div>
+
+              <div class="sn-mp-gauge">
+                <div class="sn-mp-ring" aria-hidden="true"></div>
+                <div class="sn-mp-ring is-inner" aria-hidden="true"></div>
+                <div class="sn-mp-gauge-core">
+                  <small>Outfit Match</small>
+                  <strong class="sn-num">94%</strong>
+                  <span class="sn-mp-pill-sm">Ready</span>
+                </div>
+              </div>
+
+              <div class="sn-mp-card">
+                <svg class="sn-mp-mesh" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+                  <circle cx="110" cy="58" r="34"/>
+                  <ellipse cx="110" cy="58" rx="44" ry="18" transform="rotate(-24 110 58)"/>
+                  <ellipse cx="110" cy="58" rx="44" ry="18" transform="rotate(28 110 58)"/>
+                </svg>
+                <div class="d-flex align-items-center justify-content-between gap-2 position-relative">
+                  <div class="sn-mp-card-title">Today's Pick</div>
+                  <span class="sn-mp-count sn-num">4</span>
+                </div>
+                <span class="sn-mp-cta">Preview Look</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Banner 2: Everyday tools content merged cleanly with the Tablet Dashboard Preview -->
+    <article id="features" class="sn-sc-neon-card sn-deck-card sn-deck-b2">
+      <div class="sn-sc-neon-glow" aria-hidden="true"></div>
+      <div class="sn-deck-inner">
+        <div class="sn-deck-stars" aria-hidden="true"></div>
+        <div class="sn-deck-beam is-tablet" aria-hidden="true"></div>
+        <svg class="sn-deck-orbits" viewBox="0 0 800 800" fill="none" aria-hidden="true">
+          <circle cx="560" cy="410" r="210"/>
+          <circle cx="560" cy="410" r="320"/>
+          <circle cx="560" cy="410" r="430"/>
+        </svg>
+
+        <div class="sn-deck-grid">
+          <div class="sn-deck-copy">
+            <span class="sn-sc-eyebrow">Everyday tools</span>
+            <h2 class="sn-deck-h2">Helpful tools,<br>zero <em class="sn-sc-serif-accent">clutter.</em></h2>
+
+            <div class="sn-deck-feats">
+              <div class="sn-deck-feat">
+                <strong>Colour matching</strong>
+                <p>Balanced pairings from your closet.</p>
+              </div>
+              <div class="sn-deck-feat">
+                <strong>Wear history</strong>
+                <p>Track favourites and unused pieces.</p>
+              </div>
+              <div class="sn-deck-feat">
+                <strong>Packing lists</strong>
+                <p>Weather checklists in seconds.</p>
+              </div>
+              <div class="sn-deck-feat">
+                <strong>Cost per wear</strong>
+                <p>Wear more, buy less.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sn-deck-visual is-tablet">
+            <div class="sn-mock-tablet" aria-label="StyleNest dashboard preview">
+              <div class="sn-mt-rail" aria-hidden="true">
+                <span class="sn-mt-logo">
+                  <img src="{{ url_for('static', filename='img/logo.svg', v=asset_v) }}" alt="">
+                </span>
+                <span class="sn-mt-icon is-active">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </span>
+                <span class="sn-mt-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4a2 2 0 1 1 2 2c-.7.6-2 1.2-2 2.5V10"/><path d="M12 10 4 16h16z"/></svg>
+                </span>
+                <span class="sn-mt-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
+                </span>
+                <span class="sn-mt-icon">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+              </div>
+
+              <div class="sn-mt-main">
+                <div class="sn-mt-header">
+                  <div class="sn-mt-title">StyleNest</div>
+                </div>
+
+                <div class="sn-mt-kpis">
+                  <div class="sn-mt-kpi">
+                    <div class="sn-mt-kpi-label">Clean</div>
+                    <div class="sn-mt-kpi-val sn-num">89<small>%</small></div>
+                  </div>
+                  <div class="sn-mt-kpi">
+                    <div class="sn-mt-kpi-label">Balance</div>
+                    <div class="sn-mt-kpi-val sn-num">74<small>%</small></div>
+                  </div>
+                  <div class="sn-mt-kpi">
+                    <div class="sn-mt-kpi-label">Weekly</div>
+                    <div class="sn-mt-kpi-val sn-num">6</div>
+                  </div>
+                </div>
+
+                <div class="sn-mt-bento">
+                  <div class="sn-mt-panel">
+                    <div class="sn-mt-panel-title">Balance</div>
+                    <div class="sn-mt-bars mt-3">
+                      <div class="sn-mt-bar-row">
+                        <span>Basics</span>
+                        <div class="sn-mt-track"><i class="sn-mt-fill is-violet" style="--w:64%;"></i></div>
+                      </div>
+                      <div class="sn-mt-bar-row">
+                        <span>Layers</span>
+                        <div class="sn-mt-track"><i class="sn-mt-fill is-soft" style="--w:42%;"></i></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sn-mt-panel">
+                    <div class="sn-mt-panel-title">Tools</div>
+                    <div class="sn-mt-list">
+                      <div class="sn-mt-item">
+                        <span class="sn-mt-dot"></span>
+                        <strong>Weather</strong>
+                      </div>
+                      <div class="sn-mt-item">
+                        <span class="sn-mt-dot is-green"></span>
+                        <strong>Laundry</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- 5B. FULL-BLEED GLOWING WAVE RIBBON WORDMARK (bi-directional scroll drift) -->
+<section class="sn-wave-band" aria-hidden="true">
+  <svg class="sn-wave-svg" viewBox="0 0 1440 420" preserveAspectRatio="none" fill="none">
+    <g class="sn-wave-lines">
+      {% for i in range(18) %}
+      <path d="M-120 {{ 340 - i * 11 }} C 260 {{ 80 + i * 7 }}, 580 {{ 360 - i * 9 }}, 960 {{ 140 + i * 8 }} S 1340 {{ 60 + i * 10 }}, 1560 {{ 220 - i * 6 }}" stroke="url(#snWaveGrad)" stroke-width="2.4" stroke-opacity="{{ '%.2f'|format(0.18 + (i % 6) * 0.11) }}" />
+      {% endfor %}
+    </g>
+    <defs>
+      <linearGradient id="snWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="var(--sn-accent-deep-violet)" stop-opacity="0.1" />
+        <stop offset="38%" stop-color="var(--sn-accent-primary)" />
+        <stop offset="68%" stop-color="var(--sn-accent-rim-soft)" />
+        <stop offset="100%" stop-color="var(--sn-accent-magenta-glow)" stop-opacity="0.12" />
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="sn-wave-content">
+    <span class="sn-wave-kicker">{{ app_tagline }}</span>
+    <div class="sn-wave-wordmark">{{ app_name|lower }}</div>
+  </div>
+</section>
+
+<!-- 6. FINAL CTA BANNER -->
+<section class="sn-sc-cta-section">
+  <div class="sn-sc-container">
+    <div class="sn-sc-neon-card">
+      <div class="sn-sc-neon-glow" aria-hidden="true"></div>
+      <div class="sn-sc-neon-inner text-center sn-sc-cta-inner">
+        <span class="sn-sc-eyebrow">Free &amp; private</span>
+        <h2 class="sn-sc-section-h2 mt-2 mb-3">Ready to love what's in your <em class="sn-sc-serif-accent">closet?</em></h2>
+        <p class="sn-muted mb-4 mx-auto" style="max-width: 50ch;">Create your private StyleNest account in under a minute, upload a few favourite pieces, and get your first outfit idea right away.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{{ url_for('auth.register' if not current_user else 'dashboard.home') }}" class="btn-sn-primary btn-sn-lg" data-magnetic>
+            {{ 'Open Dashboard' if current_user else 'Create free account' }}
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn-sn-outline btn-sn-lg">Log in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/landing_motion.js', v=asset_v) }}" defer></script>
+{% endblock %}
