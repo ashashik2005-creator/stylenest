@@ -178,7 +178,7 @@ StyleNest is one responsive Flask PWA for desktop browsers and installable mobil
    - `MONGODB_URI`: the MongoDB Atlas connection string; allow network access from Vercel as appropriate.
    - `MONGODB_DB=stylenest`
    - `FLASK_ENV=production`
-4. Confirm the Vercel project is eligible for Large Functions. TensorFlow exceeds the standard Python function bundle limit; Vercel Large Functions support bundles up to 5 GB for eligible projects. The trained classifier artifact is included in the repository.
+4. Confirm the Vercel project is eligible for Large Functions. TensorFlow exceeds the standard Python function bundle limit; Vercel Large Functions support bundles up to 5 GB for eligible projects. The trained classifier artifact is included in the repository. If the build reports a 500 MB limit, add `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` to the project's Production and Preview environment variables, ensure Fluid Compute with Active CPU is enabled, and redeploy.
 5. Deploy, then test registration/login, photo upload, private media access, account deletion, and PWA installation on both desktop and a mobile browser.
 
 The browser compresses large photos before sending them to Vercel's request-limited function, while keeping the same JPG/PNG workflow. Hobby is free but has monthly usage and storage quotas; exceeding a quota can pause the affected service until its allowance resets. Review current Vercel Hobby and Blob limits before inviting users. Never commit `.env` or paste its values into GitHub.
